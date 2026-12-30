@@ -25,9 +25,12 @@ designed and verified by AI agents — a **digital** block.
   whose classification is unclear gets both. The reviewers must be distinct,
   and neither may have authored the PR or the design. They follow
   centrally pinned instructions and record their reviews against that head.
-  Once the operator ratifies and `2am/ratification` turns green, merge that
-  head. If you push again, repeat the reviews that apply on the new head
-  before the operator ratifies it. Keep reviewer files out of this repo.
+  Once every review that applies approves the current head, merge it. The
+  operator does not sign off first (operator ruling of 2026-12-25;
+  `2AMLogic/loom#16708`) and can veto for 24 hours after the merge. Do not
+  wait for `2am/ratification`: nothing posts it here. If you push again,
+  repeat the reviews that apply on the new head. Keep reviewer files out of
+  this repo.
 
 - **Pin `sky130-dsp-fft`'s verified RTL and prove post-synthesis / post-route equivalence rather than editing arithmetic ad hoc.** Any SG13G2 storage wrapper substitution (`sg13g2-sram` vs flip-flop shift registers) must pass bit-exact equivalence against the reference pipeline across full-frame back-to-back streaming.
 
