@@ -12,6 +12,10 @@ evidence.
 The evidence includes a behavioral FIR fixture connected to the pinned FFT
 RTL. The integrated SG13G2 implementation and its physical signoff are open.
 
+The v1 target serves fixed-resolution spectrum monitoring on a continuous
+complex baseband stream. The programmable FIR selects the band of interest
+before the fixed 256-bin spectrum calculation.
+
 Pinned upstream reference ("upstream"):
 [`sky130-dsp-fft` at `8f494934`](https://github.com/2AMLogic/sky130-dsp-fft/tree/8f494934badf32b5900df83c4e80617b8ca66405).
 Its own spec is proposed, not ratified. It supplies the **FFT only**: it has no
@@ -31,7 +35,7 @@ FIR RTL, FIR model or integrated FFT + FIR reference.
 | FIR coefficients | 32 × signed 16-bit, Q1.15, runtime-programmable over a register bus. A new set takes effect whole, at an input frame boundary. See "Coefficient update" |
 | FIR output | Full-precision accumulation (37 signed bits suffice for 32 products), then one convergent rounding by 2⁻¹⁵ and saturation to signed 16-bit |
 | Numerical accuracy | SQNR ≥ 60 dB minimum per frame for the named tone, noise and multi-tone suites at their specified 0.5–0.9 FS amplitudes. SQNR falls at lower levels. Impulse output must match the fixed-point model |
-| Library and supply | `sg13g2_stdcell`, 1.2 V ± 10 % (1.08 to 1.32 V), −40 to 125 °C |
+| Library and supply | Target operating envelope for qualification: `sg13g2_stdcell`, 1.2 V ± 10 % (1.08 to 1.32 V), −40 to 125 °C. See [Timing](#timing) for the open SRAM qualification |
 | Delay-line storage | FFT reorder buffer: two `RM_IHPSG13_1P_256x32_c2_bm_bist` PDK SRAM macros, one per bank, read synchronously in place of the FFT output register. FFT feedback delay lines, FIR delay line and both coefficient banks: flip-flops |
 | Physical signoff | Final-GDS DRC, power-aware LVS/ERC, placed PDN and synthesized and post-route equivalence, as defined below. Closure open |
 
@@ -39,7 +43,7 @@ FIR RTL, FIR model or integrated FFT + FIR reference.
 
 | Row | Status | Closure evidence |
 |---|---|---|
-| Signoff clock | **100 MHz (10.0 ns) proposed**, or 100 Msample/s complex at one sample per clock | Extracted STA on the integrated layout at all three corners, including setup, hold, clock pulse width and fast SRAM temperature qualification |
+| Signoff clock | **100 MHz (10.0 ns) proposed**, or 100 Msample/s complex at one sample per clock | Extracted setup, hold, pulse-width and electrical checks, plus qualified SRAM cycle time at all three corners. Requires qualified −40 °C SRAM data timing and output transitions. See [Timing](#timing) |
 | Impulse SQNR | **60 dB minimum proposed** | Simulation misses on FFT alone, FIR set B and chain set A. A change to the interface, scaling or requirement needs a decision record and both reviews |
 | AREA | **Deferred**, no bound | The first placed layout reports the core footprint and the cell and macro areas |
 
@@ -129,11 +133,13 @@ and to the proposed impulse floor.
 - FIR → FFT chain with coefficient set A. With set B report the chain figure.
 - Any other coefficient set: RTL bit-exact against the model. No SQNR claim.
 
-**Range.** FFT inputs must stay inside the no-overflow range. Upstream observed
-no overflow for random I/Q up to 0.92 FS and for tones up to 1.00 FS
-(simulated, borrowed). The structural worst-case bound is 0.707 FS per
-component. Outside the range the FFT may wrap; this includes FIR output that
-saturates or exceeds it.
+**Range.** The 0.707 FS per-component bound is the general no-overflow
+guarantee for arbitrary FFT input, including programmable FIR output. The
+named suites retain their stated amplitudes and pass criteria when samples
+exceed that bound. For example, `tone90` reaches 29,490 codes per component
+and still has to meet its 60 dB floor. Outside the guarantee, an arbitrary
+input sequence may wrap. Upstream observed no overflow for random I/Q up to
+0.92 FS and tones up to 1.00 FS in its simulated vectors.
 
 **Controls.** Each suite runs with at least one negative control (a corrupted
 coefficient, twiddle or output sample) that must fail.
@@ -147,9 +153,9 @@ clock. SRAM macros are timed with the PDK's Liberty views.
 
 | Corner | Standard cells | SRAM macro | Required checks |
 |---|---|---|---|
-| slow | `slow_1p08V_125C` | `slow_1p08V_125C` | setup, hold, minimum clock pulse width |
-| typical | `typ_1p20V_25C` | `typ_1p20V_25C` | setup, hold, minimum clock pulse width |
-| fast | `fast_1p32V_m40C` | qualified at −40 °C as defined below | setup, hold, minimum clock pulse width |
+| slow | `slow_1p08V_125C` | `slow_1p08V_125C` | setup, hold, minimum clock pulse width, SRAM cycle time |
+| typical | `typ_1p20V_25C` | `typ_1p20V_25C` | setup, hold, minimum clock pulse width, SRAM cycle time |
+| fast | `fast_1p32V_m40C` | qualified at −40 °C as defined below | setup, hold, minimum clock pulse width, SRAM cycle time |
 
 **The fast corner cannot be signed off today.** The pinned PDK's fast SRAM
 Liberty is `fast_1p32V_m55C`, and nothing on record shows that it bounds the
@@ -158,14 +164,36 @@ it can leave cell-to-SRAM and SRAM-to-cell paths at −40 °C unverified. The
 corner stays open until one of these is recorded:
 
 1. a 1.32 V, −40 °C macro Liberty view from the PDK or a recorded
-   characterization, covering the applicable timing arcs and clock pulse-width
-   requirements, or
-2. characterization at 1.32 V and both −55 and −40 °C, over the slew and load
-   ranges used. Bound clock-to-output and every timed input's setup and hold,
-   applying any adverse difference as an STA margin for the corresponding
-   check. Also characterize each applicable minimum high- or low-pulse
-   requirement over clock slew. Enforce any stricter −40 °C minimum in the
-   propagated-clock pulse-width check and record the resulting slack.
+   characterization, covering the applicable timing arcs, `A_DOUT` rise
+   and fall transition tables, and clock pulse-width requirements over the
+   routed load and input slew ranges, or
+2. characterization at 1.32 V and both −55 and −40 °C over the routed load
+   and input slew ranges, including the slew delivered at `A_CLK`. Bound
+   early and late clock-to-output delay and every timed input's setup and
+   hold at −40 °C, and carry any adverse difference into the corresponding
+   STA check. Bound the fastest and slowest `A_DOUT` rise and fall transitions
+   at −40 °C over those ranges. Use those transition bounds in min/max STA
+   at the macro outputs and through the receiving bank mux and downstream
+   paths. Include the resulting slews in the transition checks at the
+   affected pins. Record the slew measurement thresholds, the routed loads
+   and input slews covered, and how the timing models apply the bounds.
+   Also characterize the applicable minimum high and low pulse widths over
+   clock slew. Enforce any stricter −40 °C minimum in the propagated-clock
+   pulse-width check and record the resulting slack.
+
+**SRAM cycle time.** At every signoff corner, including 1.32 V at −40 °C,
+provide a qualified minimum access period covering consecutive reads,
+consecutive writes and both read/write turnarounds at the bank swap. Use a
+qualified macro limit or back-to-back access characterization in the actual
+mode (`A_DLY=1`, BIST off) over the routed clock waveforms, input slews and
+output loads. Characterization must check correct read data and write/readback
+with representative address and data changes, including the first access
+after a stall. At both banks, require the shortest delivered rising-edge
+spacing for each access sequence to meet its qualified minimum, accounting
+for clock variation. Record the per-corner coverage, required spacing,
+delivered spacing and slack. Missing limits or failing sequences leave the
+100 MHz row open. The cycle-time check is independent of individual data
+paths and high/low pulse-width checks.
 
 At each corner, setup and hold must each have worst slack ≥ 0 and total
 negative slack = 0, with all endpoints constrained and zero max-capacitance

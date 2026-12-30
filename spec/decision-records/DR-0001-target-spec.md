@@ -12,7 +12,8 @@ It changes spec rows, so it needs the EE review and the market review.
 ## Decisions put to review
 
 1. **100 MHz** remains the proposed signoff clock with upstream's
-   `pipeline=4` configuration. Close the clock row with extracted STA.
+   `pipeline=4` configuration. Close the clock row with extracted STA and
+   qualified SRAM cycle time at all three signoff corners.
 2. Storage baseline: **PDK SRAM for the FFT reorder buffer, flip-flops
    everywhere else.**
 3. **Impulse** samples must be bit-exact. The proposed 60 dB floor
@@ -44,6 +45,9 @@ PYTHONDONTWRITEBYTECODE=1 uv run --no-project --with numpy==2.6.0 python \
 
 The [first](DR-0001-evidence/results-20261230.txt) and
 [second](DR-0001-evidence/results-20261230-2.txt) records preserve the earlier experiments.
+The [SRAM timing controls](DR-0001-evidence/results-20261230-6.txt) extend
+`signoff_controls.sh` with a minimum-period check and separate output rise
+and fall transition checks.
 
 The SG13G2 timing figures are **exploratory**. The stage blocks use Yosys
 mapping and OpenSTA in OpenROAD at a 10 ns ideal clock, before placement,
@@ -141,8 +145,10 @@ margin, +0.71 ns before wires, clock skew and 0.20 ns setup uncertainty.
 
 The clock stays proposed until extracted STA of the integrated FFT, FIR and
 both SRAM banks passes setup, hold, pulse width and electrical checks at
-all three required corners with the qualified −40 °C SRAM timing. A change
-to the clock target needs a new decision record.
+all three required corners, including qualified −40 °C SRAM timing. Each
+bank also needs a qualified cycle-time limit for the fastest delivered access
+spacing at every corner. A change to the clock target needs a new decision
+record.
 
 The standalone STA constraints assume 2.0 ns I/O delays, 0.05 ns input
 transitions and a 0.30 pF external load per signal output, with the clock
@@ -200,18 +206,36 @@ equivalence item 1 permits if recorded.
 ### Macro views and qualification
 
 The pinned PDK has GDS, LEF, CDL, Verilog and three-corner Liberty for
-`RM_IHPSG13_1P_256x32_c2_bm_bist` (416.64 × 118.78 µm, 49,489 µm²), and a
-one-cycle access. Caveats: the fast Liberty is −55 °C where the cells' is
-−40 °C; no minimum-period value was found in the Liberty; BIST ports must be
-tied off and `A_DLY` tied to 1. The fast corner stays open until the SRAM has a
-qualified −40 °C view or a measured bound covering both data timing and
-minimum clock pulse widths.
+`RM_IHPSG13_1P_256x32_c2_bm_bist` (416.64 × 118.78 µm, 49,489 µm²). The
+functional model accesses the array on a rising edge. The macro uses a
+−55 °C fast view while the cells use −40 °C. BIST ports must be tied off and
+`A_DLY` tied to 1. The fast corner requires either a qualified −40 °C view
+or characterized bounds covering data timing, output rise and fall
+transitions, and minimum clock pulse widths. Those transitions affect delay
+through the bank mux. At each corner the minimum access period needs its
+own qualified limit.
 
 The slow Liberty specifies a 0.40 ns minimum high pulse at `A_CLK`. In the
 single-macro STA control, a 10 ns clock with a 5.00 ns high pulse passed by
 4.60 ns. Reducing only the high pulse to 0.30 ns produced −0.10 ns pulse-width
 slack while setup and hold still passed. The integration must check the actual
 waveform delivered to both banks after routing.
+
+None of the three pinned macro libraries includes a minimum-period limit.
+The behavioural model and the existing pulse-width and data checks leave
+the bank's recovery between accesses unmeasured. Each bank must sustain
+consecutive reads, consecutive writes, write-to-read and read-to-write at
+the routed edge spacing. In the slow-corner fixture, synthetic minimum
+periods of 9.5 and 10.5 ns give +0.50 and −0.50 ns slack at a 10 ns clock
+while setup, hold and pulse width pass. Those values exercise the period
+check. The real cycle limit still needs qualification.
+
+At fixed load and with unchanged macro clock-to-output delay tables, raising
+just the rise or just the fall transition in the slow fixture changes both
+setup and hold slack through the bank mux. Each mutation also violates the
+SRAM pin's transition limit with both data checks still passing. The fixture
+demonstrates why fast-corner qualification must carry the output transitions
+through the routed paths and check their limits separately.
 
 **Macro qualification remains open.** There is no silicon qualification record
 or full DRC/LVS/ERC result for this macro here.
@@ -241,7 +265,8 @@ Cell areas are not die area: utilization, PDN and macro halos are excluded.
   more macros and a two-port wrapper. For the other six, macros give no useful
   saving.
 - **Timing:** the flop buffer has more margin (table above). The SRAM path fits
-  10 ns on Liberty numbers only.
+  the illustrative 10 ns clock in reduced Liberty-based path checks. The
+  SRAM cycle-time limit and integrated timing need qualification.
 
 **Fallback.** If the macro cannot pass DRC, LVS, ERC or timing, the reorder
 buffer goes back to flops (the pinned RTL unchanged). That changes a spec row,
@@ -266,12 +291,25 @@ Simulated, FFT alone, pinned model, minimum over 100 frames:
 No set overflowed. The multi-tone and impulse sets were defined for this record.
 
 - **Level dependence.** Uniform random at 0.25 FS gives 59.28 dB and at 0.1 FS
-  51.65 dB. "≥ 60 dB" is a statement about the listed amplitudes, not about any
-  input. A buyer with low-level signals should weigh this.
+  51.65 dB. The 60 dB floor applies to the listed suites at their specified
+  amplitudes. For example, `tone90` reaches 29,490 codes per FFT input
+  component and measures 72.75 dB FFT SQNR, even though the general
+  no-overflow guarantee covers up to 23,166 codes.
 - **Impulse.** The output is scaled by 1/256, so an impulse becomes a flat
   spectrum of at most about 128 codes per bin, and rounding dominates. Special
   positions and values are exact or near-exact; choosing only those would hide
   the limit.
+- **Scaling and interface.** A fixed 1/256 scale gives downstream spectrum
+  monitors a constant conversion from output codes to magnitude and keeps
+  the pinned 16-bit stream and its bit-exact reference. Retaining the full
+  unscaled output would widen the reorder buffer and the external datapath.
+  Block floating point could preserve more low-level detail in a fixed-width
+  mantissa, with a frame-dependent exponent and logic to select and track
+  that scale. Both alternatives need evaluation in the integrated design.
+  An overflow status bit could help an integrator identify a bad frame.
+  It would need overflow detection in the pinned arithmetic and alignment
+  with the output frame. Programmable FIR gain still determines whether
+  its output stays within the FFT's worst-case input guarantee.
 - **Option for the open impulse row.** Widening the FFT alone to 20 output
   bits gives 65.65 / 70.70 dB. With 18 bits it gives 54.94 / 60.10 dB.
   Widening changes the v1 interface and the pinned 16-bit output codes.
@@ -330,8 +368,10 @@ the routed block and LVS and ERC for its SRAM macros remain open.
 ## Open closure evidence
 
 - Production FIR implementation and measured placement area for the integrated block.
-- Extracted setup, hold and pulse-width results at all three corners, including
-  qualified SRAM timing at −40 °C.
+- Extracted setup, hold, pulse-width and electrical checks at all three
+  corners, including qualified SRAM data timing and output transitions at
+  −40 °C. Qualified SRAM cycle time and delivered spacing for both banks
+  across the required access sequences at every corner.
 - Final-GDS DRC, power-aware LVS/ERC, SRAM supply connectivity and placed PDN.
 - RTL, synthesized and routed chain equivalence, with both SRAM macros and the
   required netlist mutation and post-route simulation.

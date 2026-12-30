@@ -6,6 +6,7 @@
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$1"
+export DR0001_SRAM_LIBERTY=sram_slow_1p08V_125C.lib
 klt --version
 klayout -v
 openroad -version
@@ -54,7 +55,7 @@ V
 cat > pulse.tcl <<'TCL'
 read_lef sg13g2_tech.lef
 read_lef sram.lef
-read_liberty sram_slow_1p08V_125C.lib
+read_liberty $::env(DR0001_SRAM_LIBERTY)
 read_verilog pulse.v
 link_design pulse
 create_clock -name clk -period 10 -waveform [list 0 $::env(HIGH_NS)] [get_ports clk]
@@ -64,6 +65,7 @@ set_input_delay -clock clk 2 [get_ports addr*]
 set_output_delay -clock clk 2 [get_ports dout*]
 report_checks -path_delay min_max
 report_check_types -min_pulse_width
+report_check_types -min_period -digits 3
 TCL
 for high in 5.00 0.30; do
   log="pulse-$high.log"
@@ -85,6 +87,46 @@ for high in 5.00 0.30; do
   ' "$log"
 done
 
+echo "== SRAM minimum-period coverage"
+for corner in slow_1p08V_125C typ_1p20V_25C fast_1p32V_m55C; do
+  lib="sram_$corner.lib"
+  test -s "$lib"
+  if grep -En '\b(min_period|minimum_period)\b' "$lib"; then
+    echo "minimum-period coverage changed in $lib; review the new limit" >&2
+    exit 1
+  fi
+  echo "$corner: no minimum-period limit in Liberty"
+done
+awk '
+  $1 == "bank/A_CLK" && $2 ~ /^[0-9]/ { unexpected = 1 }
+  END { exit unexpected }
+' pulse-5.00.log
+
+# Synthetic limits exercise the STA reporting path for both verdicts.
+for minimum in 9.500 10.500; do
+  sed "/pin(A_CLK)[[:space:]]*{/a\\        min_period : $minimum;" \
+    "$DR0001_SRAM_LIBERTY" > period-control.lib
+  log="period-$minimum.log"
+  DR0001_SRAM_LIBERTY=period-control.lib HIGH_NS=5.00 \
+    openroad -no_splash -exit pulse.tcl > "$log" 2>&1
+  awk -v minimum="$minimum" '
+    /^Path Type:/ { path = $3 }
+    /slack \(MET\)/ { met[path] = 1 }
+    $1 == "bank/A_CLK" && $2 == "(high)" && $6 == "(MET)" { pulse = 1 }
+    $1 == "bank/A_CLK" && $2 == 10 && $3 == minimum &&
+        $4 == 10 - minimum && $5 == (10 >= minimum ? "(MET)" : "(VIOLATED)") {
+      period = 1
+      print "delivered " $2 " ns, required " $3 " ns, slack " $4 " ns " $5
+    }
+    END {
+      if (!met["min"] || !met["max"] || !pulse || !period) {
+        print "missing expected data, pulse-width or period check in " FILENAME > "/dev/stderr"
+        exit 1
+      }
+    }
+  ' "$log"
+done
+
 echo "== slow SRAM output load control"
 cat > sram_output_template.v <<'V'
 module sram_output(input clk, input [7:0] addr, input bank_sel, output dout);
@@ -98,7 +140,7 @@ read_lef sg13g2_tech.lef
 read_lef sg13g2_stdcell.lef
 read_lef sram.lef
 read_liberty std_slow_1p08V_125C.lib
-read_liberty sram_slow_1p08V_125C.lib
+read_liberty $::env(DR0001_SRAM_LIBERTY)
 read_verilog pulse.v
 read_verilog sram_output.v
 link_design sram_output
@@ -154,3 +196,61 @@ awk '
     }
   }
 ' load-mux2_1-0.00.log load-mux2_1-0.30.log
+
+echo "== SRAM output slew controls"
+# Inflate one polarity at a time, leaving A_CLK->A_DOUT delay unchanged.
+python3 - <<'PY'
+import os
+from pathlib import Path
+import re
+
+def widen(match):
+    entries = match[2].split(",")
+    return match[1] + ",".join(["1.5000"] * len(entries))
+
+
+library = Path(os.environ["DR0001_SRAM_LIBERTY"]).read_text()
+for edge in ("rise", "fall"):
+    table = rf'(\b{edge}_transition\(SRAM_load_template\)\s*\{{[^}}]*?values\s*\(")([^"]+)'
+    mutated, count = re.subn(table, widen, library)
+    if count != 1:
+        raise SystemExit(f"expected one {edge} output transition table, got {count}")
+    Path(f"slew-{edge}.lib").write_text(mutated)
+PY
+sed 's/OUTPUT_MUX/sg13g2_mux2_2/' sram_output_template.v > sram_output.v
+cat > sram_slew.tcl <<'TCL'
+source sram_output.tcl
+# Use the selected data path for both minimum and maximum reports.
+set_case_analysis 0 [get_ports bank_sel]
+foreach path {min_rise min_fall max_rise max_fall} {
+  puts "SRAM path $path"
+  report_checks -from [get_clocks clk] -to [get_ports dout] -path_delay $path -digits 3
+}
+report_check_types -max_slew -net [get_nets {data[0]}] -format end -digits 3
+TCL
+OUTPUT_LOAD_PF=0.30 openroad -no_splash -exit sram_slew.tcl > slew-baseline.log 2>&1
+for edge in rise fall; do
+  DR0001_SRAM_LIBERTY="slew-$edge.lib" OUTPUT_LOAD_PF=0.30 \
+    openroad -no_splash -exit sram_slew.tcl > "slew-$edge.log" 2>&1
+  awk -v edge="$edge" '
+    /^SRAM path / { path = $3; from_sram = 0 }
+    /^Startpoint: source\/bank / { from_sram = 1 }
+    path != "" && from_sram && /slack \(MET\)/ { slack[FILENAME, path] = $1; path = "" }
+    $1 == "source/bank/A_DOUT[0]" { slew[FILENAME] = $3; verdict[FILENAME] = $5 }
+    END {
+      base = ARGV[1]; mutation = ARGV[2]
+      min_path = "min_" edge; max_path = "max_" edge
+      if (verdict[base] != "(MET)" || verdict[mutation] != "(VIOLATED)" ||
+          slew[mutation] != 1.5 || !((base, min_path) in slack) ||
+          slack[mutation, min_path] <= slack[base, min_path] ||
+          slack[mutation, max_path] <= 0 || slack[mutation, max_path] >= slack[base, max_path]) {
+        print "missing expected SRAM slew violation or downstream timing change for " edge > "/dev/stderr"
+        exit 1
+      }
+      printf "%s mutation: max pin slew %s -> %s ns %s, setup %s -> %s ns, hold %s -> %s ns\n",
+             edge, slew[base], slew[mutation], verdict[mutation],
+             slack[base, max_path], slack[mutation, max_path],
+             slack[base, min_path], slack[mutation, min_path]
+    }
+  ' slew-baseline.log "slew-$edge.log"
+done

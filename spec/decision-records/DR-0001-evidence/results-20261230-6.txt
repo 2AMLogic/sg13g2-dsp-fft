@@ -1,0 +1,43 @@
+# DR-0001 SRAM timing controls, 2026-12-30 UTC
+# IHP PDK e73adb4045731ddec21634146d536380057f6a26
+# OpenROAD 26Q3-1510-g6cb3f2b704
+# Replay: signoff_controls.sh <run.sh work dir>
+# The fixtures use one SRAM and no routed parasitics. The inserted period
+# limits and widened transitions are synthetic controls. Qualification of
+# the SRAM and 100 MHz signoff of the integrated block remain open.
+
+== SRAM minimum-period coverage
+slow_1p08V_125C: no minimum-period limit in Liberty
+typ_1p20V_25C: no minimum-period limit in Liberty
+fast_1p32V_m55C: no minimum-period limit in Liberty
+delivered 10.000 ns, required 9.500 ns, slack 0.500 ns (MET)
+delivered 10.000 ns, required 10.500 ns, slack -0.500 ns (VIOLATED)
+
+# The unmodified slow view reports no minimum-period check for A_CLK.
+# Both synthetic limits preserve setup slack of +2.86 ns, hold slack of
+# +1.10 ns and high pulse-width slack of +4.60 ns at a 5 ns high pulse.
+
+== SRAM output slew controls
+rise mutation: max pin slew 0.063 -> 1.500 ns (VIOLATED), setup 1.813 -> 1.506 ns, hold 7.935 -> 8.242 ns
+fall mutation: max pin slew 0.063 -> 1.500 ns (VIOLATED), setup 1.947 -> 1.616 ns, hold 7.802 -> 8.133 ns
+
+# The slow A_DOUT[0] path goes through sg13g2_mux2_2 with the data input
+# selected and a 0.30 pF load at the output port. Each mutation replaces
+# one SRAM transition table and leaves the clock-to-output delay tables
+# unchanged. The reported pin slew is the worst of rise and fall against
+# the 1.000 ns limit. Setup and hold are for the listed data polarity.
+
+# The DRC, ERC, pulse-width and output-load controls also replayed, with
+# klt 0.10.16.dev1+g377a371962bf, KLayout Python 0.30.14 and standalone
+# KLayout 0.30.12. Output matched the figures in results-20261230-5.txt.
+
+== Functional and numerical replay
+frames=8 enabled_clocks=2048 checks=2440 swap_stall_clocks=48 errors=0
+PASS
+Reorder bank-select mutation: rejected
+Streaming and coefficient controls: PASS: 4240 FIR samples, 2613 FFT bins, 320 input gaps, 365 output stalls
+tone90 FFT input peak: 29490 codes
+tone90       FFT FFT=72.75 (14); PASS: 0 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+
+# Icarus Verilog 13.0 and NumPy 2.6.0, upstream 8f494934badf32b5900df83c4e80617b8ca66405.
+# The complete fir_chain.py output matched results-20261230-5.txt.
