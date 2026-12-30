@@ -37,8 +37,8 @@ taped out, and nothing has been measured.
 
 **Not being built yet, and what it waits on:**
 
-- **Pinned RTL and scaling schedule.** Reuses the verified 256-point streaming FFT + 32-tap FIR RTL and ratified growth/scaling schedule from [`sky130-dsp-fft`](https://github.com/2AMLogic/sky130-dsp-fft) by pinned commit rather than redesigning the datapath.
-- **SG13G2 PDN and macro-free vs SRAM-backed delay-line choice.** Establish `sg13g2_stdcell` PDN strap geometry in `flow/` (issue #2) and evaluate flip-flop delay buffers vs [`sg13g2-sram`](https://github.com/2AMLogic/sg13g2-sram) macros for area and timing closure (issue #1).
+- **Pinned RTL and scaling schedule.** Reuses the 256-point streaming FFT RTL and growth/scaling schedule from [`sky130-dsp-fft`](https://github.com/2AMLogic/sky130-dsp-fft) by pinned commit rather than redesigning the datapath. That project has no FIR RTL or model, so the 32-tap FIR has to be built here ([DR-0001](spec/decision-records/DR-0001-target-spec.md)).
+- **SG13G2 PDN and delay-line storage.** Establish `sg13g2_stdcell` PDN strap geometry in `flow/` (issue #3). The proposed storage baseline, under review in issue #1, is PDK SRAM for the FFT reorder buffer and flip-flops elsewhere.
 
 ## Built agent-native
 
@@ -53,6 +53,10 @@ using IHP SG13G2, not just this repo.
 
 ## Target specification (DRAFT — engineering to ratify, see issue #1)
 
+The table below is the original draft. The proposal under review, which makes it
+precise and departs from it where stated, is
+[`spec/target-spec.md`](spec/target-spec.md).
+
 | Parameter | Target | Stretch |
 |---|---|---|
 | FFT transform | 256-point complex streaming pipeline (`1 complex sample/clock`), ratified stage growth/scaling schedule from `sky130-dsp-fft` | 1024-point or runtime-selectable length |
@@ -62,6 +66,7 @@ using IHP SG13G2, not just this repo.
 | Standard-cell library & supply | `sg13g2_stdcell`, 1.2 V ± 10 % (`1.08–1.32 V`), −40 °C to 125 °C | — |
 | Signoff clock (`f_clk`, post-route STA slow corner) | OPEN. Draft target 100 MHz on `sg13g2_stdcell` (vs 50 MHz on SKY130 `hd`) | 150 MHz |
 | Physical signoff | DRC clean, gate-level LVS match including power connectivity, `klt erc` single supply island, post-route gate-level netlist equivalence | — |
+| AREA | Deferred; no bound until a placed layout exists ([`spec/target-spec.md`](spec/target-spec.md#area)) | — |
 
 Issue #1 takes this target spec through review. A separate EE reviewer and a
 separate market reviewer, neither the author of the PR or of the design, read
