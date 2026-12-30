@@ -1,0 +1,30 @@
+# Run of signoff_controls.sh, 2026-12-30 UTC. Reduced fixtures only.
+# IHP PDK: e73adb4045731ddec21634146d536380057f6a26
+# klayout-tools: 377a371962bfb448fdf6ff67c444ed79983102dc
+# KLayout Python (ERC and fixture generation): 0.30.14
+# Standalone KLayout (native DRC deck): 0.30.12
+
+klt 0.10.16.dev1+g377a371962bf
+KLayout 0.30.12
+26Q4-5157-gb9ea992711
+== hierarchical Metal1 area control
+{"deck":"sg13g2_maximal.drc","status":"violations","rule_counts":{"M1.d":1},"top":"TOP","deck_hash":"sha256:1096699369f122a1ec04a6c59233c287134411c1aa081ddff5d668375b42a56d","gds_hash":"sha256:60300b50f250db998fc4e9e55928e467b96029456cfd96c153a69934fe20bd20"}
+== SG13G2 supply and well-tie controls
+ties-intact: clean; islands VDD=1 VSS=1; findings none
+ties-no-substrate-contact: violations; islands VDD=1 VSS=1; findings erc.missing_tie (VSS)
+ties-shorted-rails: violations; islands VDD=1 VSS=1; findings erc.supply_short (VDD/VSS)
+== slow SRAM pulse-width control
+min data slack (ns): 1.10
+max data slack (ns): 2.86
+bank/A_CLK (high)                       0.40    5.00    4.60 (MET)
+min data slack (ns): 1.10
+max data slack (ns): 2.86
+bank/A_CLK (high)                       0.40    0.30   -0.10 (VIOLATED)
+== slow SRAM output load control
+0.00 pF output load: setup slack (ns): 2.510
+0.30 pF output load: setup slack (ns): 1.197
+
+== Report on the contact-deletion GDS with only substrate_tap.through removed
+# jq 'del(.ties[] | select(.name == "substrate_tap").through)' well-ties.json > ties-without-through.json
+# klt erc ties-no-substrate-contact.gds ties-without-through.json --deck sg13g2 --findings-only --format json
+{"erc_status":"clean","findings":0,"ties_checked":true}

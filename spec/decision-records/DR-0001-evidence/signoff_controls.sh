@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 # Run after run.sh: signoff_controls.sh <run.sh work dir>
 # Requires klt, Python with klayout.db, standalone KLayout, jq and OpenROAD.
-# Reduced fixtures for the DRC and clock checks in DR-0001.
+# Reduced fixtures for the DRC, ERC and timing checks in DR-0001.
 set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$1"
 klt --version
 klayout -v
@@ -36,6 +37,9 @@ fi
 jq -e '.status == "violations" and .rule_counts["M1.d"] == 1' m1-area.json >/dev/null
 jq -c '{deck, status, rule_counts, top: .provenance.deck.options.topcell,
         deck_hash: .provenance.deck.content_hash, gds_hash: .provenance.input.content_hash}' m1-area.json
+
+echo "== SG13G2 supply and well-tie controls"
+python3 "$here/erc_controls.py"
 
 echo "== slow SRAM pulse-width control"
 cat > pulse.v <<'V'
@@ -80,3 +84,49 @@ for high in 5.00 0.30; do
     }
   ' "$log"
 done
+
+echo "== slow SRAM output load control"
+cat > sram_output.v <<'V'
+module sram_output(input clk, input [7:0] addr, input bank_sel, output dout);
+  wire [31:0] data;
+  pulse source(.clk(clk), .addr(addr), .dout(data));
+  sg13g2_mux2_1 mux(.A0(data[0]), .A1(data[1]), .S(bank_sel), .X(dout));
+endmodule
+V
+cat > sram_output.tcl <<'TCL'
+read_lef sg13g2_tech.lef
+read_lef sg13g2_stdcell.lef
+read_lef sram.lef
+read_liberty std_slow_1p08V_125C.lib
+read_liberty sram_slow_1p08V_125C.lib
+read_verilog pulse.v
+read_verilog sram_output.v
+link_design sram_output
+create_clock -name clk -period 10 -waveform {0 5} [get_ports clk]
+set_propagated_clock [get_clocks clk]
+set_input_transition 0.05 [all_inputs]
+set_clock_uncertainty -setup 0.20 [get_clocks clk]
+set_clock_uncertainty -hold 0.05 [get_clocks clk]
+set_input_delay -clock clk 2 [get_ports {addr* bank_sel}]
+set_output_delay -clock clk 2 [get_ports dout]
+# Both Liberty files express capacitance in pF.
+set_load $::env(OUTPUT_LOAD_PF) [get_ports dout]
+report_checks -from [get_clocks clk] -to [get_ports dout] -path_delay max -digits 3
+TCL
+for load in 0.00 0.30; do
+  OUTPUT_LOAD_PF=$load openroad -no_splash -exit sram_output.tcl > "load-$load.log" 2>&1
+done
+awk '
+  /^Startpoint: source\/bank / { sram_path[FILENAME] = 1 }
+  /slack \((MET|VIOLATED)\)/ && $1 ~ /^-?[0-9]+\.[0-9]+$/ { slack[FILENAME] = $1 }
+  END {
+    if (!sram_path[ARGV[1]] || !sram_path[ARGV[2]] ||
+        !(ARGV[1] in slack) || !(ARGV[2] in slack) ||
+        slack[ARGV[2]] < 0 || slack[ARGV[2]] >= slack[ARGV[1]]) {
+      print "expected positive SRAM output setup slack to decrease under load" > "/dev/stderr"
+      exit 1
+    }
+    print "0.00 pF output load: setup slack (ns): " slack[ARGV[1]]
+    print "0.30 pF output load: setup slack (ns): " slack[ARGV[2]]
+  }
+' load-0.00.log load-0.30.log

@@ -2,8 +2,8 @@
 
 Status: RATIFIED
 
-Takes effect only as stated in [`../target-spec.md`](../target-spec.md): merged
-with both the EE and the market review approving the merged head.
+The merge of this PR ratifies this decision record only after the independent
+EE and market keys approve its current head.
 
 Date: 2026-12-30. Issue: #1. Covers: [`../target-spec.md`](../target-spec.md).
 It changes spec rows, so it needs the EE review and the market review.
@@ -22,8 +22,11 @@ It changes spec rows, so it needs the EE review and the market review.
 
 ## Evidence and how far it goes
 
-The [current evidence record](DR-0001-evidence/results-20261230-3.txt)
-includes the regenerated stage blocks and the DRC and pulse-width controls.
+The [FFT evidence record](DR-0001-evidence/results-20261230-3.txt)
+includes the regenerated stage blocks. The
+[signoff controls record](DR-0001-evidence/results-20261230-4.txt) adds
+the ERC and SRAM output load controls alongside the DRC and pulse-width
+replay.
 Run [`run.sh`](DR-0001-evidence/run.sh) with the pinned upstream checkout and
 an empty work directory, then run [`signoff_controls.sh`](DR-0001-evidence/signoff_controls.sh)
 with that same work directory. The [first](DR-0001-evidence/results-20261230.txt)
@@ -33,7 +36,8 @@ earlier experiments.
 The SG13G2 timing figures are **exploratory**. The stage blocks use Yosys
 mapping and OpenSTA in OpenROAD at a 10 ns ideal clock, before placement,
 clock-tree synthesis, extraction, uncertainty or I/O delays. The separate
-signoff controls exercise one Metal1 rule and one SRAM clock pin. PDK files
+signoff controls exercise one Metal1 rule, two supply rails with well ties,
+and an SRAM clock pin and output path. PDK files
 come from [IHP-Open-PDK `e73adb40`](https://github.com/IHP-GmbH/IHP-Open-PDK/tree/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13g2).
 
 ## Source gap: there is no FIR to reuse
@@ -123,7 +127,12 @@ margin, +0.71 ns before wires, clock skew and 0.20 ns setup uncertainty.
 corners. If it misses, the answer is design work; lowering the row needs a new
 decision record.
 
-The I/O delays and uncertainties in the spec are assumptions, not derived.
+The standalone STA constraints assume 2.0 ns I/O delays, 0.05 ns input
+transitions and a 0.30 pF external load per signal output, with the clock
+and uncertainties defined in the spec. In a slow-corner fixture with one
+SRAM feeding an `sg13g2_mux2_1` and no routed parasitics, setup slack
+fell from +2.510 ns at 0 pF to +1.197 ns at 0.30 pF with all other
+constraints fixed. The integrator supplies actual constraints for system STA.
 
 ## Storage
 
@@ -157,10 +166,12 @@ on the reorder stage alone; it is not the wrapper RTL.
 
 This changes the generated top's output stage as well as the memory, so it needs
 a generator option or a wrapper variant, checked by equivalence item 1. The
-output ports are then driven by the macro through a bank multiplexer. At slow,
-5.44 ns clock-to-out plus the 2.0 ns output delay and 0.2 ns uncertainty leaves
-about 2.3 ns for that multiplexer and its wires. If that fails, an extra output
-register adds one clock of latency, which equivalence item 1 permits if recorded.
+output ports are then driven by the macro through a bank multiplexer. At
+slow, 5.44 ns clock-to-out plus the 2.0 ns output delay and 0.20 ns setup
+uncertainty leaves about 2.3 ns for the mux and its wires. That estimate
+precedes timing the mux with the specified external load. If the routed
+path fails, an extra output register adds one clock of latency, which
+equivalence item 1 permits if recorded.
 
 ### Macro views and qualification
 
@@ -272,12 +283,15 @@ records the same with `power.pdn: true`. The spec adapts that one item, and
 requires `power.tapless: true` so that a missing tap master is accepted only for
 a library reported tapless.
 
-A missing-tie count of zero proves nothing if no tie class was checked, so the
-spec requires coverage of both. `klt erc` documents an SG13G2 declaration for
-each (the n-well tap as `Activ` excluding `pSD`, which needs `tap_excludes`);
-neither has been run on this block. If a class cannot be checked, signoff stays
-open. Whether klt LVS and ERC handle the SRAM macros is untested; a tool gap found
-there is filed at `2AMLogic/klayout-tools`.
+`klt erc` must check both tie classes through a drawn `Cont` cut to
+`Metal1`. Without the contact requirement the checker can credit metal
+overlapping diffusion as a tie even when the cut is absent. One labelled
+island per rail also occurs when the rails share an island, so the spec
+requires the cross-rail short check to pass. In the two-rail fixture, both
+tie classes passed with the contacts and rails intact. Removing the
+substrate cut produced a missing VSS tie, and bridging the rails produced a
+supply short with one island still reported for each rail. ERC coverage for
+the routed block and LVS and ERC for its SRAM macros remain open.
 
 ## Not established
 

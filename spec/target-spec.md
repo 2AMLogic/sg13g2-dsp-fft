@@ -2,11 +2,11 @@
 
 Status: RATIFIED
 
-This status takes effect only when this file is merged with the EE review and
-the market review both approving the merged head, as
-[`CLAUDE.md`](../CLAUDE.md) requires. A code review is neither. Every binding
-row below is covered; AREA is ratified as deferred. Rationale, evidence and evidence gaps:
-[DR-0001](decision-records/DR-0001-target-spec.md).
+The merge of this PR ratifies this specification only after the independent EE
+and market keys approve its current head, as [`CLAUDE.md`](../CLAUDE.md)
+requires. Ratification covers every binding row below, with AREA deferred.
+See [DR-0001](decision-records/DR-0001-target-spec.md) for the rationale and
+evidence.
 
 Every value below is a **target**. No row has a result on this repo's RTL,
 because this repo has no RTL yet. Figures quoted as "borrowed" or
@@ -165,10 +165,15 @@ type. Account for inactive pins by their mode constraints (e.g. tied-off BIST).
 Missing coverage leaves the corner open. Report the limiting corner for each
 check.
 
-Proposed constraints (assumed, no integrator has stated an interface budget):
-10.0 ns clock with rising/falling source edges at 0/5 ns, 0.20 ns setup and
-0.05 ns hold uncertainty, 2.0 ns input delay and 2.0 ns output delay on all
-non-clock ports.
+Use these standalone constraints at each corner. The 10.0 ns clock has
+rising/falling source edges at 0/5 ns, with 0.20 ns setup uncertainty and
+0.05 ns hold uncertainty. Apply 2.0 ns input and output delays to the
+respective non-clock signal ports. Set both rise and fall transitions at
+every signal input, including the source clock, to 0.05 ns in STA. Apply
+0.30 pF of external capacitive load per signal output in addition to the
+extracted on-chip parasitics. Archive the applied SDC with the timing
+reports. Integration into a larger design requires STA with that design's
+actual clock, interface delays, input drive and output loads.
 
 ## Area
 
@@ -203,8 +208,8 @@ PDK versions.
 |---|---|
 | DRC | The full native IHP SG13G2 DRC runs below complete on the final hierarchy with zero unwaived violations. Each waiver needs a decision record |
 | LVS | `klt lvs` with `reference.form: "gate-level-verilog"`: `status: "match"` **and** `power_connectivity.status: "match"` |
-| ERC | `klt erc` with `VDD` and `VSS` declared `"kind": "supply"` over every strap layer: one electrical island per supply. Macro pins `VDD!` and `VDDARRAY!` are on `VDD`, `VSS!` on `VSS` |
-| Well ties | the same `klt erc` run declares both tie classes (n-well tap to `VDD`: `Activ` excluding `pSD`; substrate tap to `VSS`: `Activ` with `pSD`), with no `ties_disclosure`. Coverage: `missing_tie_checked: true`, both classes under `checked`, no `erc.missing_tie` entry under `skipped` or `inapplicable`. Result: zero `missing_tie` findings |
+| ERC | `klt erc --deck sg13g2` with `VDD` and `VSS` declared `"kind": "supply"` over every strap layer. Require `erc_status: "clean"`, one electrical island per supply, distinct islands for `VDD` and `VSS`, and `erc.supply_short` checked with zero findings. Macro pins `VDD!` and `VDDARRAY!` are on `VDD`, `VSS!` on `VSS` |
+| Well ties | The same `klt erc` run must declare and check both contact-qualified tie classes as defined below, with zero `erc.missing_tie` findings |
 | PDN | `power.pdn: true`, `power.tapless: true` with `power.tapcell_master: null`, `power.placed.status: "complete"`, filler cells placed, and straps reaching every SRAM macro supply pin |
 
 **DRC coverage.** Use `klt drc --engine klayout` to run the equivalent of the
@@ -227,8 +232,24 @@ As a regression control, run the same maximal-deck settings on a hierarchical
 fixture containing a 0.20 × 0.20 µm Metal1 square. Its 0.04 µm² area must
 trigger `M1.d` (minimum 0.09 µm²).
 
+**ERC well-tie coverage.** Declare the n-well tap to `VDD` as `Activ`
+excluding `pSD` and the substrate tap to `VSS` as `Activ` with `pSD`.
+Both tie declarations must set `through` to the declared `Cont` cut
+(GDS 6/0) and `connect_to` to `Metal1` (8/0). This requires a drawn
+contact between diffusion and metal at each credited tap. Require
+`missing_tie_checked: true`, both classes under `erc_coverage.checked`,
+and no `erc.missing_tie` entry under `skipped` or `inapplicable`. The
+declaration must have no `ties_disclosure`. Archive the ERC specification
+with the final-layout report so the contact and rail declarations can be
+verified.
+
+The ERC regression uses intact rails and both contacts, then removes only
+the substrate contact or bridges the two rails with both contacts intact.
+The intact fixture must pass. The two mutations must respectively report
+`erc.missing_tie` on `VSS` and `erc.supply_short` between `VDD` and
+`VSS`.
+
 [`flow/README.md`](../flow/README.md) also asks for a named tapcell master.
 `sg13g2_stdcell` ships no tap or endcap cells, so for this block that item is
 replaced by: `tapcell_master: null` with `tapless: true` in the place-and-route
-report, and the "Well ties" row above. A run in which either class is not
-checked does not pass, whatever its finding count.
+report, and the "Well ties" row above.
