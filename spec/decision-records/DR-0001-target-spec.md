@@ -4,18 +4,20 @@ Status: RATIFIED
 
 The merge of this PR ratifies this decision record only after the independent
 EE and market keys approve its current head.
+The clock and impulse SQNR rows remain proposed. AREA is deferred.
 
 Date: 2026-12-30. Issue: #1. Covers: [`../target-spec.md`](../target-spec.md).
 It changes spec rows, so it needs the EE review and the market review.
 
 ## Decisions put to review
 
-1. Signoff clock stays at the draft's **100 MHz**, using upstream's
-   `pipeline=4` configuration.
+1. **100 MHz** remains the proposed signoff clock with upstream's
+   `pipeline=4` configuration. Close the clock row with extracted STA.
 2. Storage baseline: **PDK SRAM for the FFT reorder buffer, flip-flops
    everywhere else.**
-3. **Impulse** results are bit-exact and reported, not held to 60 dB.
-4. **AREA** is deferred.
+3. **Impulse** samples must be bit-exact. The proposed 60 dB floor
+   remains open with failures on FFT alone, FIR set B and chain set A.
+4. **AREA** is deferred to the first placed layout's area report.
 5. FIR details the draft left open: before the FFT, real coefficients, Q1.15,
    saturating output, and a shadow coefficient bank committed at an input frame
    boundary.
@@ -29,9 +31,19 @@ the ERC and SRAM output load controls alongside the DRC and pulse-width
 replay.
 Run [`run.sh`](DR-0001-evidence/run.sh) with the pinned upstream checkout and
 an empty work directory, then run [`signoff_controls.sh`](DR-0001-evidence/signoff_controls.sh)
-with that same work directory. The [first](DR-0001-evidence/results-20261230.txt)
-and [second](DR-0001-evidence/results-20261230-2.txt) records preserve the
-earlier experiments.
+with that same work directory. The [FIR, chain and SRAM driver record](DR-0001-evidence/results-20261230-5.txt)
+adds the integrated simulation and extends the output-load control to check
+capacitance. Replay the FIR and FFT fixture with
+[`fir_chain.py`](DR-0001-evidence/fir_chain.py) using the same pinned upstream
+checkout and a scratch build directory:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 uv run --no-project --with numpy==2.6.0 python \
+  spec/decision-records/DR-0001-evidence/fir_chain.py /path/to/sky130-dsp-fft /path/to/scratch
+```
+
+The [first](DR-0001-evidence/results-20261230.txt) and
+[second](DR-0001-evidence/results-20261230-2.txt) records preserve the earlier experiments.
 
 The SG13G2 timing figures are **exploratory**. The stage blocks use Yosys
 mapping and OpenSTA in OpenROAD at a 10 ns ideal clock, before placement,
@@ -42,14 +54,13 @@ come from [IHP-Open-PDK `e73adb40`](https://github.com/IHP-GmbH/IHP-Open-PDK/tre
 
 ## Source gap: there is no FIR to reuse
 
-The README says the FIR RTL is reused from `sky130-dsp-fft`. At the pinned
-commit that tree has no FIR RTL or model; its
+At the pinned `sky130-dsp-fft` commit that tree has no FIR RTL or model. Its
 [FIR source record](https://github.com/2AMLogic/sky130-dsp-fft/blob/8f494934badf32b5900df83c4e80617b8ca66405/spec/decisions/0005-fir-source.md)
-is only a proposal, and it leaves real/complex coefficients and FIR position
+is a proposal and leaves real/complex coefficients and FIR position
 open. Its recorded SQNR covers the FFT only. Issue #2, which described a
-combined import, was closed as not planned for this reason. The FIR
-requirement is **not** dropped: it has to be designed and verified here, and
-all FIR and chain rows have no evidence.
+combined import, was closed as not planned for this reason. This repository
+defines the FIR and supplies an independent integer model and a zero-delay
+behavioral fixture for evaluating it with the upstream FFT.
 
 Choices for the FIR, all assumptions for review:
 
@@ -63,16 +74,21 @@ Choices for the FIR, all assumptions for review:
   rejected: the pipeline does not drain without more input, and more input
   starts another frame, so after streaming starts there is no such moment. A
   shadow bank costs 512 more flops (about 0.025 mm² of flop cells, before
-  muxing). History is kept so the filtered stream has no inserted zeros. No FIR
-  RTL or model exists, so the required two-frame test has not been run.
+  muxing). History is kept so each new frame's taps can use samples from the
+  preceding frame. The fixture checks whole-bank updates before and exactly on
+  a frame boundary. It also covers stalled sample zero, writes and commits
+  while pending, reset, signed half-way cases and both saturation limits.
+  The one-sample-early and history-cleared mutations fail the FIR comparison.
 
-Also note: upstream's growth schedule is operator-ruled, but its spec as a whole
-is not ratified. The README's word "ratified" overstates it.
+The upstream growth schedule is operator-selected. The upstream specification
+remains proposed.
 
-## Clock: 100 MHz
+## Clock proposal
 
-The draft target is 100 MHz with 150 MHz stretch. The proposal keeps both, so
-nothing is relaxed. 100 MHz gives 100 Msample/s complex.
+The draft target is 100 MHz with 150 MHz stretch. At one sample per clock,
+100 MHz would give 100 Msample/s complex on this 130 nm process. The slow
+stage-block timings below are the basis for keeping it as an implementation
+target.
 
 Pre-layout setup slack at 10 ns:
 
@@ -105,7 +121,7 @@ So the upstream schedule of record (`pipeline=1`) is not expected to close
 selected. It is the same arithmetic, emitted by the same generator, with 532
 clocks of latency instead of 523.
 
-**100 MHz remains a target.** Stage 5 has the smallest slow-corner setup
+**100 MHz remains proposed.** Stage 5 has the smallest slow-corner setup
 margin, +0.71 ns before wires, clock skew and 0.20 ns setup uncertainty.
 
 - Borrowed, different PDK: upstream's routed `pipeline=4`
@@ -123,16 +139,24 @@ margin, +0.71 ns before wires, clock skew and 0.20 ns setup uncertainty.
 - 150 MHz (6.67 ns) is not met at slow by the `pipeline=4` stage blocks
   (8.02 to 9.09 ns) or the FIR tap (8.73 ns).
 
-**Needed to validate:** post-route STA of the integrated block at the three
-corners. If it misses, the answer is design work; lowering the row needs a new
-decision record.
+The clock stays proposed until extracted STA of the integrated FFT, FIR and
+both SRAM banks passes setup, hold, pulse width and electrical checks at
+all three required corners with the qualified −40 °C SRAM timing. A change
+to the clock target needs a new decision record.
 
 The standalone STA constraints assume 2.0 ns I/O delays, 0.05 ns input
 transitions and a 0.30 pF external load per signal output, with the clock
 and uncertainties defined in the spec. In a slow-corner fixture with one
 SRAM feeding an `sg13g2_mux2_1` and no routed parasitics, setup slack
 fell from +2.510 ns at 0 pF to +1.197 ns at 0.30 pF with all other
-constraints fixed. The integrator supplies actual constraints for system STA.
+constraints fixed. The 0.30 pF external load already equals the slow Liberty
+capacitance limit for that mux output, leaving zero margin for routing.
+With another 0.03 pF of illustrative lumped load, the minimum-size mux
+violates its capacitance limit despite positive setup and hold slack.
+At the same 0.33 pF total the `sg13g2_mux2_2` fixture has +1.748 ns setup
+slack, +4.818 ns output hold slack and +0.270 pF of margin to its 0.60 pF
+limit. Select and check the routed driver against the extracted load, and
+time the integrated design under its actual constraints.
 
 ## Storage
 
@@ -230,7 +254,7 @@ post-route timing of the address and read paths and clocks at both banks
 
 ## Numerical floor
 
-Simulated, FFT only, pinned model, minimum over 100 frames:
+Simulated, FFT alone, pinned model, minimum over 100 frames:
 
 | Set | SQNR (dB) | Set | SQNR (dB) |
 |---|---|---|---|
@@ -248,24 +272,34 @@ No set overflowed. The multi-tone and impulse sets were defined for this record.
   spectrum of at most about 128 codes per bin, and rounding dominates. Special
   positions and values are exact or near-exact; choosing only those would hide
   the limit.
-- **Alternative for the operator:** keep the draft's floor on impulse and widen
-  the FFT output. At 20 bits the two sets reach 65.65 / 70.70 dB; 18 bits is not
-  enough (54.94 / 60.10). This breaks the 16-bit output row and upstream
-  bit-exactness. Not proposed.
+- **Option for the open impulse row.** Widening the FFT alone to 20 output
+  bits gives 65.65 / 70.70 dB. With 18 bits it gives 54.94 / 60.10 dB.
+  Widening changes the v1 interface and the pinned 16-bit output codes.
+  Keep the draft impulse floor proposed and record the failure with the
+  current interface. A later decision needs to resolve the performance and
+  interface tradeoff before the impulse SQNR row can be ratified.
 
-FIR and chain figures do not exist. Sets A and B are chosen to test unity gain
-and a typical low-pass; if the FIR study shows the floor cannot be met, that
-returns here as a new record.
+The FIR run applies set A (near unity) and set B (low-pass). Every named
+100-frame suite compares the behavioral FIR and pinned FFT RTL against the
+integer model, including impulse. The benchmark scores the bit-exact results
+against double precision after undoing the 1/256 FFT scale. The FIR and
+chain retain history between frames within a suite. The weakest binding
+chain result is **61.41 dB** on `multitone50` with set A. Every binding
+FFT, FIR and chain SQNR case met 60 dB. Each suite rejected a corrupted
+chain output. The set A chain gave 41.96 / 46.67 dB on the two impulse
+suites. Set B's FIR minima were 38.95 / 43.09 dB. In both set B impulse
+suites, frame 6 starts the short leading part of the low-pass response at
+sample 252 and leaves most of its energy in the next frame. The minima and
+worst frame indices are in the
+[simulation record](DR-0001-evidence/results-20261230-5.txt). They characterize
+the named vectors and fixed coefficients in simulation.
 
 ## AREA deferred
 
-There is no placed layout, no FIR, and no market-derived area limit on record.
-A number now would be a guess. The estimate above (roughly 2.7 mm² of cells and
-macros, about two thirds of it FIR) is for planning. **Resolved by:** the first
-placed SG13G2 layout with FFT, FIR and macros, then a record setting the bound.
-The market review may instead require a limit now; if the FIR is too large,
-the options are a symmetric or folded FIR, which narrows the "programmable"
-requirement and needs its own record.
+The estimate above (roughly 2.7 mm² of cells and macros, about two thirds of
+it FIR) is for planning. The first placed SG13G2 layout with FFT, FIR and both
+macros must report a core footprint, its dimensions, utilization, standard-cell
+area and SRAM area. A later decision sets a bound from that evidence.
 
 ## Signoff definitions
 
@@ -293,11 +327,12 @@ substrate cut produced a missing VSS tie, and bridging the rails produced a
 supply short with one island still reported for each rail. ERC coverage for
 the routed block and LVS and ERC for its SRAM macros remain open.
 
-## Not established
+## Open closure evidence
 
-- Any result on SG13G2 for this repo's RTL: none exists.
-- That 100 MHz closes after layout.
-- FIR implementation, accuracy, area (beyond one tap) and integration.
-- SRAM macro signoff and silicon status, and its timing at −40 °C.
-- FIR coefficient update behaviour: specified, not implemented or tested.
-- Power.
+- Production FIR implementation and measured placement area for the integrated block.
+- Extracted setup, hold and pulse-width results at all three corners, including
+  qualified SRAM timing at −40 °C.
+- Final-GDS DRC, power-aware LVS/ERC, SRAM supply connectivity and placed PDN.
+- RTL, synthesized and routed chain equivalence, with both SRAM macros and the
+  required netlist mutation and post-route simulation.
+- Resolution of the proposed 60 dB impulse SQNR floor.

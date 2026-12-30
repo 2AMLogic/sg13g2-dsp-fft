@@ -11,11 +11,7 @@ import sys
 
 import numpy as np
 
-sys.path.append(sys.argv[1])
-from sim import fixedpoint_model as fm, reference, vectors  # noqa: E402
-
 FS, N, FRAMES = 32767, 256, 100
-P = fm.load_params(sys.argv[1] + "/rtl/params/fft256.params")
 
 
 def quant(z):
@@ -39,18 +35,29 @@ def impulse(frac):
     return out
 
 
-def report(name, frames, output_width=16):
-    model = fm.FixedPointFFT(dataclasses.replace(P, output_width=output_width))
+def suites(vectors):
+    for name in vectors.VECTOR_SETS:
+        yield name, vectors.generate_frames(name)
+    for pct in (50, 90):
+        yield f"multitone{pct}", multitone(pct / 100)
+    for pct in (50, 90):
+        yield f"impulse{pct}", impulse(pct / 100)
+
+
+def report(fm, params, name, frames, output_width=16):
+    model = fm.FixedPointFFT(dataclasses.replace(params, output_width=output_width))
     r = fm.score_set(model, frames)
     print(f"out={output_width} {name:12s} min_sqnr_db={r['min_sqnr_db']:.2f} overflow={r['overflow_components']}")
 
 
-for name in vectors.VECTOR_SETS:
-    report(name, vectors.generate_frames(name))
-for pct in (50, 90):
-    report(f"multitone{pct}", multitone(pct / 100))
-for pct in (50, 90):
-    for width in (16, 18, 20):
-        report(f"impulse{pct}", impulse(pct / 100), width)
-for pct in (25, 10):
-    report(f"random{pct}", vectors.generate_swept_frames(vectors.VECTOR_SETS["random50"], pct / 100))
+if __name__ == "__main__":
+    sys.path.append(sys.argv[1])
+    from sim import fixedpoint_model as fm, vectors
+
+    params = fm.load_params(sys.argv[1] + "/rtl/params/fft256.params")
+    for name, frames in suites(vectors):
+        for width in ((16, 18, 20) if name.startswith("impulse") else (16,)):
+            report(fm, params, name, frames, width)
+    for pct in (25, 10):
+        frames = vectors.generate_swept_frames(vectors.VECTOR_SETS["random50"], pct / 100)
+        report(fm, params, f"random{pct}", frames)

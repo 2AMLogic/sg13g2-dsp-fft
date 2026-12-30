@@ -1,0 +1,78 @@
+# DR-0001 replay, 2026-12-30 UTC
+# IHP PDK: e73adb4045731ddec21634146d536380057f6a26
+# Python 3.12.3; NumPy 2.6.0; Icarus Verilog 13.0 stable
+# Physical controls: klt 377a371962bfb448fdf6ff67c444ed79983102dc;
+# KLayout Python 0.30.14 and standalone KLayout 0.30.12.
+# The standalone binary differs from klt's tested engine version. The M1.d
+# verdict, count, GDS hash and deck hash match the previous record.
+# Scope: bit-exact FIR simulation and upstream FFT RTL with a flop reorder
+# buffer. The FIR sample counts include the zero padding used to drain the FFT.
+# The SRAM capacitance fixture has no routed parasitics. At 0.33 pF,
+# 0.03 pF is an illustrative lumped load in addition to the 0.30 pF port load.
+
+== fir_chain.py ==
+Pinned FFT 8f494934badf32b5900df83c4e80617b8ca66405, pipeline=4; NumPy 2.6.0
+Streaming and coefficient controls: PASS: 4240 FIR samples, 2613 FFT bins, 320 input gaps, 365 output stalls
+Streaming mutation early: rejected
+Streaming mutation clear_history: rejected
+
+SQNR minimum dB over 100 frames per set (zero-based worst frame)
+random50     FFT FFT=65.65 (76); PASS: 0 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+random50     A   FIR=90.31 (0), chain=65.62 (76); PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+random50     corrupted chain output: rejected
+random50     B   FIR=86.26 (13), chain=62.17 (2); PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+random70     FFT FFT=68.60 (55); PASS: 0 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+random70     A   FIR=91.92 (66), chain=68.47 (55); PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+random70     corrupted chain output: rejected
+random70     B   FIR=89.06 (84), chain=64.84 (12); PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+tone50       FFT FFT=67.60 (28); PASS: 0 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+tone50       A   FIR=90.31 (0), chain=67.55 (28); PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+tone50       corrupted chain output: rejected
+tone50       B   FIR=91.71 (61), chain=67.62 (82); PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+tone90       FFT FFT=72.75 (14); PASS: 0 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+tone90       A   FIR=97.48 (2), chain=72.68 (18); PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+tone90       corrupted chain output: rejected
+tone90       B   FIR=73.38 (61), chain=69.93 (61); PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+multitone50  FFT FFT=61.43 (20); PASS: 0 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+multitone50  A   FIR=90.31 (0), chain=61.41 (20); PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+multitone50  corrupted chain output: rejected
+multitone50  B   FIR=84.39 (82), chain=60.07 (0); PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+multitone90  FFT FFT=66.70 (36); PASS: 0 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+multitone90  A   FIR=91.53 (3), chain=66.69 (36); PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+multitone90  corrupted chain output: rejected
+multitone90  B   FIR=89.56 (53), chain=65.24 (0); PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+impulse50    FFT FFT=41.99 (54); PASS: 0 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+impulse50    A   FIR=90.31 (0), chain=41.96 (54); PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+impulse50    corrupted chain output: rejected
+impulse50    B   FIR=38.95 (6), chain=0.00 (6); PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+impulse90    FFT FFT=46.69 (54); PASS: 0 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+impulse90    A   FIR=94.45 (9), chain=46.67 (54); PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+impulse90    corrupted chain output: rejected
+impulse90    B   FIR=43.09 (6), chain=1.41 (6); PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+
+# Every binding SQNR case passed. At 16-bit output the proposed impulse floor
+# fails for FFT alone, FIR B and chain A; all impulse samples match the model.
+# Chain B is measured for comparison. Each suite's output corruption failed.
+
+== signoff_controls.sh ==
+klt 0.10.16.dev1+g377a371962bf
+KLayout 0.30.12
+26Q4-4893-gc5dfe53e3a
+== hierarchical Metal1 area control
+{"deck":"sg13g2_maximal.drc","status":"violations","rule_counts":{"M1.d":1},"top":"TOP","deck_hash":"sha256:1096699369f122a1ec04a6c59233c287134411c1aa081ddff5d668375b42a56d","gds_hash":"sha256:60300b50f250db998fc4e9e55928e467b96029456cfd96c153a69934fe20bd20"}
+== SG13G2 supply and well-tie controls
+ties-intact: clean; islands VDD=1 VSS=1; findings none
+ties-no-substrate-contact: violations; islands VDD=1 VSS=1; findings erc.missing_tie (VSS)
+ties-shorted-rails: violations; islands VDD=1 VSS=1; findings erc.supply_short (VDD/VSS)
+== slow SRAM pulse-width control
+min data slack (ns): 1.10
+max data slack (ns): 2.86
+bank/A_CLK (high)                       0.40    5.00    4.60 (MET)
+min data slack (ns): 1.10
+max data slack (ns): 2.86
+bank/A_CLK (high)                       0.40    0.30   -0.10 (VIOLATED)
+== slow SRAM output load control
+mux2_1 at 0.00 pF: setup 2.510 ns, hold 4.087 ns, capacitance limit 0.300 pF, slack 0.300 pF
+mux2_1 at 0.30 pF: setup 1.197 ns, hold 5.262 ns, capacitance limit 0.300 pF, slack 0.000 pF
+mux2_1 at 0.33 pF: setup 1.067 ns, hold 5.373 ns, capacitance limit 0.300 pF, slack -0.030 pF
+mux2_2 at 0.33 pF: setup 1.748 ns, hold 4.818 ns, capacitance limit 0.600 pF, slack 0.270 pF

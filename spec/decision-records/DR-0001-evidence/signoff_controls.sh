@@ -86,11 +86,11 @@ for high in 5.00 0.30; do
 done
 
 echo "== slow SRAM output load control"
-cat > sram_output.v <<'V'
+cat > sram_output_template.v <<'V'
 module sram_output(input clk, input [7:0] addr, input bank_sel, output dout);
   wire [31:0] data;
   pulse source(.clk(clk), .addr(addr), .dout(data));
-  sg13g2_mux2_1 mux(.A0(data[0]), .A1(data[1]), .S(bank_sel), .X(dout));
+  OUTPUT_MUX mux(.A0(data[0]), .A1(data[1]), .S(bank_sel), .X(dout));
 endmodule
 V
 cat > sram_output.tcl <<'TCL'
@@ -109,24 +109,48 @@ set_clock_uncertainty -setup 0.20 [get_clocks clk]
 set_clock_uncertainty -hold 0.05 [get_clocks clk]
 set_input_delay -clock clk 2 [get_ports {addr* bank_sel}]
 set_output_delay -clock clk 2 [get_ports dout]
-# Both Liberty files express capacitance in pF.
+# Both Liberty files express capacitance in pF. Any illustrative parasitic
+# load is lumped onto the port; this fixture has no routed net.
 set_load $::env(OUTPUT_LOAD_PF) [get_ports dout]
-report_checks -from [get_clocks clk] -to [get_ports dout] -path_delay max -digits 3
+report_checks -from [get_clocks clk] -to [get_ports dout] -path_delay min_max -digits 3
+report_check_types -max_capacitance -net [get_nets dout] -format end -digits 3
 TCL
-for load in 0.00 0.30; do
-  OUTPUT_LOAD_PF=$load openroad -no_splash -exit sram_output.tcl > "load-$load.log" 2>&1
-done
+# An illustrative 0.03 pF of additional load must break the minimum-size
+# mux's capacitance limit while both data checks still pass.
+output_load() {
+  local drive=$1 load=$2 limit=$3 cap_slack=$4 log
+  log="load-mux2_${drive}-$load.log"
+  sed "s/OUTPUT_MUX/sg13g2_mux2_$drive/" sram_output_template.v > sram_output.v
+  OUTPUT_LOAD_PF=$load openroad -no_splash -exit sram_output.tcl > "$log" 2>&1
+  awk -v load="$load" -v limit="$limit" -v cap_slack="$cap_slack" -v drive="$drive" '
+    /^Startpoint:/ { from_sram = $2 == "source/bank" }
+    /^Path Type:/ { path = $3 }
+    /slack \(MET\)/ && (path == "min" || from_sram) && $1 ~ /^[0-9]+\.[0-9]+$/ {
+      timing[path] = $1
+    }
+    $1 == "mux/X" && $2 == limit && $3 == load && $4 == cap_slack &&
+        $5 == (cap_slack < 0 ? "(VIOLATED)" : "(MET)") { cap = 1 }
+    END {
+      if (!("max" in timing) || !("min" in timing) || !cap) {
+        print "missing expected SRAM setup, output hold or mux capacitance check in " FILENAME > "/dev/stderr"
+        exit 1
+      }
+      printf "mux2_%s at %s pF: setup %s ns, hold %s ns, capacitance limit %s pF, slack %s pF\n",
+             drive, load, timing["max"], timing["min"], limit, cap_slack
+    }
+  ' "$log"
+}
+output_load 1 0.00 0.300 0.300
+output_load 1 0.30 0.300 0.000
+output_load 1 0.33 0.300 -0.030
+output_load 2 0.33 0.600 0.270
 awk '
-  /^Startpoint: source\/bank / { sram_path[FILENAME] = 1 }
-  /slack \((MET|VIOLATED)\)/ && $1 ~ /^-?[0-9]+\.[0-9]+$/ { slack[FILENAME] = $1 }
+  /^Path Type:/ { path = $3 }
+  /slack \(MET\)/ && path == "max" { setup[FILENAME] = $1 }
   END {
-    if (!sram_path[ARGV[1]] || !sram_path[ARGV[2]] ||
-        !(ARGV[1] in slack) || !(ARGV[2] in slack) ||
-        slack[ARGV[2]] < 0 || slack[ARGV[2]] >= slack[ARGV[1]]) {
-      print "expected positive SRAM output setup slack to decrease under load" > "/dev/stderr"
+    if (!(ARGV[1] in setup) || !(ARGV[2] in setup) || setup[ARGV[2]] >= setup[ARGV[1]]) {
+      print "expected SRAM setup slack to decrease under load" > "/dev/stderr"
       exit 1
     }
-    print "0.00 pF output load: setup slack (ns): " slack[ARGV[1]]
-    print "0.30 pF output load: setup slack (ns): " slack[ARGV[2]]
   }
-' load-0.00.log load-0.30.log
+' load-mux2_1-0.00.log load-mux2_1-0.30.log

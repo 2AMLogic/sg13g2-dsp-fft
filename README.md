@@ -5,7 +5,9 @@ designed by AI agents driving
 [klayout-tools](https://github.com/2AMLogic/klayout-tools) and the open-source
 flow — cocotb + Icarus for verification, Yosys and OpenROAD for implementation.
 
-It implements a 1-sample-per-clock 256-point streaming complex fixed-point FFT paired with a 32-tap programmable FIR filter, checked against a double-precision reference model and taken through synthesis, placement, routing, multi-corner STA, and DRC/LVS signoff on `sg13g2_stdcell`. It is the IHP SG13G2 port of [`sky130-dsp-fft`](https://github.com/2AMLogic/sky130-dsp-fft).
+The target is a 1-sample-per-clock 256-point streaming complex fixed-point FFT
+paired with a 32-tap programmable FIR filter on `sg13g2_stdcell`. It builds on
+the FFT in [`sky130-dsp-fft`](https://github.com/2AMLogic/sky130-dsp-fft).
 
 ## Status
 
@@ -30,14 +32,11 @@ Design stage: spec
      — describing what this repo has produced and recorded evidence for, never
      what it is aiming at. One token; not a range, not a hedge, not prose. -->
 
-**Just opened, specification phase.** Nothing is designed yet, nothing has been
-taped out, and nothing has been measured.
+The project is in the specification phase. DR-0001 records streaming simulation
+and reduced synthesis and signoff experiments. The integrated SG13G2 RTL, flow,
+and layout are still to be built.
 
-**What does not exist yet:** no pinned RTL import, no cocotb/Icarus SQNR record, no SG13G2 synthesis or place-and-route recipe, and no GDS.
-
-**Not being built yet, and what it waits on:**
-
-- **Pinned RTL and scaling schedule.** Reuses the 256-point streaming FFT RTL and growth/scaling schedule from [`sky130-dsp-fft`](https://github.com/2AMLogic/sky130-dsp-fft) by pinned commit rather than redesigning the datapath. That project has no FIR RTL or model, so the 32-tap FIR has to be built here ([DR-0001](spec/decision-records/DR-0001-target-spec.md)).
+- **Pinned RTL and scaling schedule.** Reuses the 256-point streaming FFT RTL and operator-selected growth/scaling schedule from [`sky130-dsp-fft`](https://github.com/2AMLogic/sky130-dsp-fft) by pinned commit. The 32-tap FIR still needs implementation. [DR-0001](spec/decision-records/DR-0001-target-spec.md) includes its model and streaming simulation fixture.
 - **SG13G2 PDN and delay-line storage.** Establish `sg13g2_stdcell` PDN strap geometry in `flow/` (issue #3). The storage baseline in [`spec/target-spec.md`](spec/target-spec.md) is PDK SRAM for the FFT reorder buffer and flip-flops elsewhere.
 
 ## Built agent-native
@@ -60,7 +59,7 @@ ratified), is
 
 | Parameter | Target | Stretch |
 |---|---|---|
-| FFT transform | 256-point complex streaming pipeline (`1 complex sample/clock`), ratified stage growth/scaling schedule from `sky130-dsp-fft` | 1024-point or runtime-selectable length |
+| FFT transform | 256-point complex streaming pipeline (`1 complex sample/clock`), operator-selected stage growth/scaling schedule from `sky130-dsp-fft` | 1024-point or runtime-selectable length |
 | Word width | 16-bit I + 16-bit Q signed fixed-point input and output | 18-bit |
 | Numerical accuracy (`SQNR`) | `SQNR ≥ 60 dB` across canonical tone, multi-tone, noise, and impulse suites vs double-precision reference | `SQNR ≥ 70 dB` |
 | Programmable FIR stage | 32-tap symmetric/general FIR with 16-bit runtime-programmable coefficients | 64-tap or decimating FIR |
