@@ -38,7 +38,7 @@ taped out, and nothing has been measured.
 **Not being built yet, and what it waits on:**
 
 - **Pinned RTL and scaling schedule.** Reuses the 256-point streaming FFT RTL and growth/scaling schedule from [`sky130-dsp-fft`](https://github.com/2AMLogic/sky130-dsp-fft) by pinned commit rather than redesigning the datapath. That project has no FIR RTL or model, so the 32-tap FIR has to be built here ([DR-0001](spec/decision-records/DR-0001-target-spec.md)).
-- **SG13G2 PDN and delay-line storage.** Establish `sg13g2_stdcell` PDN strap geometry in `flow/` (issue #3). The proposed storage baseline, under review in issue #1, is PDK SRAM for the FFT reorder buffer and flip-flops elsewhere.
+- **SG13G2 PDN and delay-line storage.** Establish `sg13g2_stdcell` PDN strap geometry in `flow/` (issue #3). The storage baseline in [`spec/target-spec.md`](spec/target-spec.md) is PDK SRAM for the FFT reorder buffer and flip-flops elsewhere.
 
 ## Built agent-native
 
@@ -53,8 +53,9 @@ using IHP SG13G2, not just this repo.
 
 ## Target specification (DRAFT — engineering to ratify, see issue #1)
 
-The table below is the original draft. The proposal under review, which makes it
-precise and departs from it where stated, is
+The table below is the original draft. The specification that makes it precise,
+and departs from it where stated (its `Status:` line says whether it is
+ratified), is
 [`spec/target-spec.md`](spec/target-spec.md).
 
 | Parameter | Target | Stretch |

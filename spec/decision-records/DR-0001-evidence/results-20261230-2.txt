@@ -1,0 +1,98 @@
+# Recorded output of run.sh, 2026-12-30T17:08Z. Append-only; supersedes the block timing in results-20261230.txt:
+# that run had no per-stage blocks, and its synthetic cm_* slacks differ (e.g. -6.19 vs -6.72 ns at slow) after blocks.v gained modules.
+# openroad ran from the same pinned image through a minimal 'docker run' shim in place of the host wrapper.
+== tools
+Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Release, GNU /usr/bin/c++ 13.3.0)
+26Q3-1510-g6cb3f2b704 
+== sqnr (simulated, FFT only)
+out=16 random50     min_sqnr_db=65.65 overflow=0
+out=16 random70     min_sqnr_db=68.60 overflow=0
+out=16 tone50       min_sqnr_db=67.60 overflow=0
+out=16 tone90       min_sqnr_db=72.75 overflow=0
+out=16 multitone50  min_sqnr_db=61.43 overflow=0
+out=16 multitone90  min_sqnr_db=66.70 overflow=0
+out=16 impulse50    min_sqnr_db=41.99 overflow=0
+out=18 impulse50    min_sqnr_db=54.94 overflow=0
+out=20 impulse50    min_sqnr_db=65.65 overflow=0
+out=16 impulse90    min_sqnr_db=46.69 overflow=0
+out=18 impulse90    min_sqnr_db=60.10 overflow=0
+out=20 impulse90    min_sqnr_db=70.70 overflow=0
+out=16 random25     min_sqnr_db=59.28 overflow=0
+out=16 random10     min_sqnr_db=51.65 overflow=0
+== reorder buffer in SRAM, synchronous read (behavioural, no timing)
+frames=8 enabled_clocks=2048 checks=2440 swap_stall_clocks=48 errors=0
+PASS
+negative control (+mutate) failed as required
+== full FFT, pipeline=1, all flops, flat, mapped with no timing constraint
+    26047 1.28E+06   sg13g2_dfrbpq_1
+   Chip area for module '\fft256_stream': 2171568.835800
+     of which used for sequential elements: 1276011.273600 (58.76%)
+== full FFT, pipeline=4, all flops, flat, mapped with no timing constraint
+    26870 1.32E+06   sg13g2_dfrbpq_1
+   Chip area for module '\fft256_stream': 2233018.935000
+     of which used for sequential elements: 1316329.056000 (58.95%)
+== block cm_pipeline1
+   Chip area for module '\cm_top': 86241.191400
+     of which used for sequential elements: 4702.924800 (5.45%)
+slow_1p08V_125C arrival_ns=16.50 setup_slack_ns=-6.72
+typ_1p20V_25C arrival_ns=10.71 setup_slack_ns=-0.84
+fast_1p32V_m40C arrival_ns=7.14 setup_slack_ns=2.78
+== block cm_pipeline4
+   Chip area for module '\cm_top': 104398.081200
+     of which used for sequential elements: 19203.609600 (18.39%)
+slow_1p08V_125C arrival_ns=8.58 setup_slack_ns=1.22
+typ_1p20V_25C arrival_ns=5.55 setup_slack_ns=4.32
+fast_1p32V_m40C arrival_ns=3.71 setup_slack_ns=6.21
+== block tw_s1_pipeline1
+   Chip area for module '\tw_s1': 73479.079800
+     of which used for sequential elements: 3919.104000 (5.33%)
+slow_1p08V_125C arrival_ns=16.03 setup_slack_ns=-6.25
+typ_1p20V_25C arrival_ns=10.35 setup_slack_ns=-0.48
+fast_1p32V_m40C arrival_ns=6.88 setup_slack_ns=3.03
+== block tw_s1_pipeline4
+   Chip area for module '\tw_s1': 89017.072200
+     of which used for sequential elements: 16852.147200 (18.93%)
+slow_1p08V_125C arrival_ns=7.91 setup_slack_ns=1.88
+typ_1p20V_25C arrival_ns=5.15 setup_slack_ns=4.73
+fast_1p32V_m40C arrival_ns=3.45 setup_slack_ns=6.48
+== block tw_s3_pipeline1
+   Chip area for module '\tw_s3': 77023.359000
+     of which used for sequential elements: 4213.036800 (5.47%)
+slow_1p08V_125C arrival_ns=14.50 setup_slack_ns=-4.72
+typ_1p20V_25C arrival_ns=9.41 setup_slack_ns=0.47
+fast_1p32V_m40C arrival_ns=6.23 setup_slack_ns=3.70
+== block tw_s3_pipeline4
+   Chip area for module '\tw_s3': 94335.003000
+     of which used for sequential elements: 17929.900800 (19.01%)
+slow_1p08V_125C arrival_ns=8.45 setup_slack_ns=1.34
+typ_1p20V_25C arrival_ns=5.44 setup_slack_ns=4.43
+fast_1p32V_m40C arrival_ns=3.63 setup_slack_ns=6.30
+== block tw_s5_pipeline1
+   Chip area for module '\tw_s5': 70681.388400
+     of which used for sequential elements: 4506.969600 (6.38%)
+slow_1p08V_125C arrival_ns=13.62 setup_slack_ns=-3.84
+typ_1p20V_25C arrival_ns=8.82 setup_slack_ns=1.06
+fast_1p32V_m40C arrival_ns=5.87 setup_slack_ns=4.05
+== block tw_s5_pipeline4
+   Chip area for module '\tw_s5': 90595.146600
+     of which used for sequential elements: 17635.968000 (19.47%)
+slow_1p08V_125C arrival_ns=8.87 setup_slack_ns=0.93
+typ_1p20V_25C arrival_ns=5.75 setup_slack_ns=4.13
+fast_1p32V_m40C arrival_ns=3.83 setup_slack_ns=6.09
+== block fir_tap
+   Chip area for module '\mac_top': 27581.450400
+     of which used for sequential elements: 5192.812800 (18.83%)
+slow_1p08V_125C arrival_ns=8.73 setup_slack_ns=1.05
+typ_1p20V_25C arrival_ns=5.60 setup_slack_ns=4.27
+fast_1p32V_m40C arrival_ns=3.72 setup_slack_ns=6.20
+== block reorder_flops
+   Chip area for module '\ro_top': 1456648.968600
+     of which used for sequential elements: 806257.670400 (55.35%)
+slow_1p08V_125C arrival_ns=3.82 setup_slack_ns=5.96
+typ_1p20V_25C arrival_ns=2.44 setup_slack_ns=7.43
+fast_1p32V_m40C arrival_ns=1.60 setup_slack_ns=8.32
+== SRAM 1P 256x32: LEF size (um) and Liberty clk->out / setup table ranges (ns)
+  SIZE 416.64 BY 118.78 ;
+slow_1p08V_125C rising_edge=5.016..5.435 setup_rising=-1.268..0.974
+typ_1p20V_25C rising_edge=2.989..3.250 setup_rising=-0.819..0.689
+fast_1p32V_m55C rising_edge=1.841..2.002 setup_rising=-0.538..0.505

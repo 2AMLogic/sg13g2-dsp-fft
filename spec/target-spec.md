@@ -1,9 +1,11 @@
 # Target specification
 
-Status: proposed
+Status: RATIFIED
 
-Nothing here is ratified. Ratification follows the process in
-[`CLAUDE.md`](../CLAUDE.md). Rationale, evidence and evidence gaps:
+This status takes effect only when this file is merged with the EE review and
+the market review both approving the merged head, as
+[`CLAUDE.md`](../CLAUDE.md) requires. A code review is neither. Every binding
+row below is covered; AREA is ratified as deferred. Rationale, evidence and evidence gaps:
 [DR-0001](decision-records/DR-0001-target-spec.md).
 
 Every value below is a **target**. No row has a result on this repo's RTL,
@@ -25,12 +27,12 @@ FIR RTL, FIR model or integrated FFT + FIR reference.
 | FFT growth and scaling | `stage_widths=17,18,19,20,21,22,23,24` (1 bit/stage), `twiddle_width=16`, three-multiply complex product, convergent rounding, output reduced to 16 bits (net scale 1/256). No saturation. Defined by upstream [decision 0006](https://github.com/2AMLogic/sky130-dsp-fft/blob/8f494934badf32b5900df83c4e80617b8ca66405/spec/decisions/0006-growth-schedule.md) (operator-ruled) and its [fixed-point model](https://github.com/2AMLogic/sky130-dsp-fft/blob/8f494934badf32b5900df83c4e80617b8ca66405/sim/fixedpoint_model.py) |
 | FFT RTL configuration | upstream [`rtl/params/fft256.pipeline4.params`](https://github.com/2AMLogic/sky130-dsp-fft/blob/8f494934badf32b5900df83c4e80617b8ca66405/rtl/params/fft256.pipeline4.params) (sha256 `7bffe2d7…4f3a3b`): same arithmetic as the schedule of record, deeper pipeline |
 | FIR | 32 taps, one new sample per clock, placed **before** the FFT. Arbitrary (not necessarily symmetric) real coefficients, one set applied to I and to Q |
-| FIR coefficients | 32 × signed 16-bit, Q1.15, runtime-programmable over a register bus. Loaded only while no frame is in flight. Reset clears the sample history |
+| FIR coefficients | 32 × signed 16-bit, Q1.15, runtime-programmable over a register bus. A new set takes effect whole, at an input frame boundary. See "Coefficient update" |
 | FIR output | full-precision accumulation, then one convergent rounding by 2⁻¹⁵ and saturation to signed 16-bit |
 | Numerical accuracy | SQNR ≥ 60 dB, as defined under "Numerical accuracy" |
 | Library and supply | `sg13g2_stdcell`, 1.2 V ± 10 % (1.08 to 1.32 V), −40 to 125 °C |
 | Signoff clock | **100 MHz (10.0 ns)**, post-route, as defined under "Timing" |
-| Delay-line storage | FFT reorder buffer: two `RM_IHPSG13_1P_256x32_c2_bm_bist` PDK SRAM macros, one per bank. FFT feedback delay lines, FIR delay line and coefficients: flip-flops |
+| Delay-line storage | FFT reorder buffer: two `RM_IHPSG13_1P_256x32_c2_bm_bist` PDK SRAM macros, one per bank, read synchronously in place of the FFT output register. FFT feedback delay lines, FIR delay line and both coefficient banks: flip-flops |
 | AREA | **Deferred**, no bound. See "Area" |
 | Physical signoff | as defined under "Physical signoff" |
 
@@ -45,6 +47,40 @@ FIR RTL, FIR model or integrated FFT + FIR reference.
 | Clock | 150 MHz at the same corners and checks |
 
 No power row exists. Power is not specified or claimed in v1.
+
+## Coefficient update
+
+The stream has no flush, so "no frame in flight" cannot be observed once
+streaming has started. Updates therefore use a shadow bank and a commit.
+
+- The register bus writes 32 **shadow** coefficients at any time without
+  affecting the filter. A **commit** write sets a readable `pending` flag.
+- The **active** set is replaced by the whole shadow set, in one step, for the
+  first input sample 0 (input count modulo 256 = 0, counted from reset)
+  accepted on a clock edge **after** the edge that accepted the commit. A commit
+  on the same edge as a sample 0 applies from the next frame. `pending` then
+  clears.
+- Every FIR output sample of input frame *k*, `y[n] = Σ h[i]·x[n−i]`, uses the
+  one set active for frame *k*, for all 32 taps. Input gaps and output
+  back-pressure do not change which set that is.
+- The sample history is **kept** across an update: the first 31 outputs of the
+  new frame apply the new set to samples of the previous frame.
+- Shadow writes and commits while `pending` is set are ignored. The shadow bank
+  keeps its contents after a commit.
+- `rst` clears the sample history, both banks (all zero) and `pending`. A set
+  committed before the first sample applies to frame 0.
+- With no further input, a commit stays pending and the last frame's tail stays
+  in the pipeline, as upstream.
+
+The register map is left to design.
+
+**Required test.** Commit set A before the first sample; stream back-to-back
+frames; during frame 1 write and commit set B under random input gaps and output
+back-pressure. Frames 0 and 1 must match the model with A, frames 2 onward with
+B, including the first 31 outputs of frame 2 against frame 1's history. A second
+case commits on the edge that accepts a sample 0 and must apply one frame later.
+Controls: a model that switches one sample early and one that clears the history
+must each fail.
 
 ## Numerical accuracy
 
@@ -99,7 +135,20 @@ clock. SRAM macros are timed with the PDK's Liberty views.
 |---|---|---|---|---|
 | slow | `slow_1p08V_125C` | `slow_1p08V_125C` | must pass | must pass |
 | typical | `typ_1p20V_25C` | `typ_1p20V_25C` | must pass | must pass |
-| fast | `fast_1p32V_m40C` | `fast_1p32V_m55C` | must pass | must pass |
+| fast | `fast_1p32V_m40C` | a qualified −40 °C view (see below) | must pass | must pass |
+
+**The fast corner cannot be signed off today.** The pinned PDK's fast SRAM
+Liberty is `fast_1p32V_m55C`, and nothing on record shows that it bounds the
+macro at −40 °C. A run that mixes it with −40 °C cells is reported, not counted:
+it can leave cell-to-SRAM and SRAM-to-cell paths at −40 °C unverified. The
+corner stays open until one of these is recorded:
+
+1. a Liberty view of the macro at 1.32 V, −40 °C, from the PDK or from a
+   recorded characterization; or
+2. a recorded characterization of the macro's clock-to-output and of setup and
+   hold on every timed input, at 1.32 V and both −55 and −40 °C over the slew
+   and load range used, with any −40 °C value outside the −55 °C one applied as
+   a margin in STA, separately for setup and hold.
 
 Pass at a corner means: worst slack ≥ 0 and total negative slack = 0, no
 unconstrained endpoints, and no max-capacitance or max-transition violations.
@@ -143,10 +192,12 @@ PDK versions.
 |---|---|
 | DRC | `klt drc` completes on the full chip with zero violations. A waiver needs a decision record |
 | LVS | `klt lvs` with `reference.form: "gate-level-verilog"`: `status: "match"` **and** `power_connectivity.status: "match"` |
-| ERC | `klt erc` with `VDD` and `VSS` declared `"kind": "supply"` over every strap layer: one electrical island per supply, zero `missing_tie`. Macro pins `VDD!` and `VDDARRAY!` are on `VDD`, `VSS!` on `VSS` |
-| PDN | `power.pdn: true`, `power.placed.status: "complete"`, filler cells placed, and straps reaching every SRAM macro supply pin |
+| ERC | `klt erc` with `VDD` and `VSS` declared `"kind": "supply"` over every strap layer: one electrical island per supply. Macro pins `VDD!` and `VDDARRAY!` are on `VDD`, `VSS!` on `VSS` |
+| Well ties | the same `klt erc` run declares both tie classes (n-well tap to `VDD`: `Activ` excluding `pSD`; substrate tap to `VSS`: `Activ` with `pSD`), with no `ties_disclosure`. Coverage: `missing_tie_checked: true`, both classes under `checked`, no `erc.missing_tie` entry under `skipped` or `inapplicable`. Result: zero `missing_tie` findings |
+| PDN | `power.pdn: true`, `power.tapless: true` with `power.tapcell_master: null`, `power.placed.status: "complete"`, filler cells placed, and straps reaching every SRAM macro supply pin |
 
 [`flow/README.md`](../flow/README.md) also asks for a named tapcell master.
 `sg13g2_stdcell` ships no tap or endcap cells, so for this block that item is
-replaced by: `tapcell_master: null` recorded with that reason, and the ERC
-`missing_tie = 0` result above.
+replaced by: `tapcell_master: null` with `tapless: true` in the place-and-route
+report, and the "Well ties" row above. A run in which either class is not
+checked does not pass, whatever its finding count.

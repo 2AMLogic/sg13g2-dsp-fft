@@ -1,6 +1,9 @@
 # DR-0001: First target specification
 
-Status: proposed
+Status: RATIFIED
+
+Takes effect only as stated in [`../target-spec.md`](../target-spec.md): merged
+with both the EE and the market review approving the merged head.
 
 Date: 2026-12-30. Issue: #1. Covers: [`../target-spec.md`](../target-spec.md).
 It changes spec rows, so it needs the EE review and the market review.
@@ -14,11 +17,13 @@ It changes spec rows, so it needs the EE review and the market review.
 3. **Impulse** results are bit-exact and reported, not held to 60 dB.
 4. **AREA** is deferred.
 5. FIR details the draft left open: before the FFT, real coefficients, Q1.15,
-   saturating output.
+   saturating output, and a shadow coefficient bank committed at an input frame
+   boundary.
 
 ## Evidence and how far it goes
 
-Recorded output: [`DR-0001-evidence/results-20261230.txt`](DR-0001-evidence/results-20261230.txt).
+Recorded output: [`DR-0001-evidence/results-20261230-2.txt`](DR-0001-evidence/results-20261230-2.txt)
+(the earlier [`results-20261230.txt`](DR-0001-evidence/results-20261230.txt) is kept).
 Reproduce with [`DR-0001-evidence/run.sh`](DR-0001-evidence/run.sh).
 
 The SG13G2 figures are **exploratory**: Yosys mapping and, for blocks, OpenSTA
@@ -46,6 +51,12 @@ Choices for the FIR, all assumptions for review:
 - **Saturation.** Programmable taps can exceed unity gain, so wrapping is not
   acceptable at the FIR output. The FFT keeps upstream's no-saturation rule.
 - **Q1.15.** Unity is not exactly representable (32767/32768).
+- **Update at a frame boundary.** "Load only while no frame is in flight" was
+  rejected: the pipeline does not drain without more input, and more input
+  starts another frame, so after streaming starts there is no such moment. A
+  shadow bank costs 512 more flops (about 0.025 mm² of flop cells, before
+  muxing). History is kept so the filtered stream has no inserted zeros. No FIR
+  RTL or model exists, so the required two-frame test has not been run.
 
 Also note: upstream's growth schedule is operator-ruled, but its spec as a whole
 is not ratified. The README's word "ratified" overstates it.
@@ -59,16 +70,27 @@ Pre-layout setup slack at 10 ns:
 
 | Block | slow | typical | fast |
 |---|---|---|---|
-| counter → twiddle ROM → 22-bit complex multiplier, `pipeline=1` | **−6.19 ns** | **−0.44 ns** | +3.08 ns |
-| same, `pipeline=4` | +1.11 ns | +4.27 ns | +6.19 ns |
+| stage 1 twiddle path (18-bit), `pipeline=1` | **−6.25 ns** | **−0.48 ns** | +3.03 ns |
+| stage 3 twiddle path (20-bit), `pipeline=1` | **−4.72 ns** | +0.47 ns | +3.70 ns |
+| stage 5 twiddle path (22-bit), `pipeline=1` | **−3.84 ns** | +1.06 ns | +4.05 ns |
+| stage 1 twiddle path, `pipeline=4` | +1.88 ns | +4.73 ns | +6.48 ns |
+| stage 3 twiddle path, `pipeline=4` | +1.34 ns | +4.43 ns | +6.30 ns |
+| stage 5 twiddle path, `pipeline=4` | +0.93 ns | +4.13 ns | +6.09 ns |
+| synthetic: stage 1 decode into a 22-bit multiplier, `pipeline=1` / `4` | −6.72 / +1.22 ns | −0.84 / +4.32 ns | +2.78 / +6.21 ns |
 | one FIR tap (16×16 multiply + 37-bit add) | +1.05 ns | +4.27 ns | +6.20 ns |
 | reorder buffer in flops (not the proposed storage) | +5.96 ns | +7.43 ns | +8.32 ns |
 
-So the upstream schedule of record (`pipeline=1`) is not expected to close
-100 MHz, and `pipeline=4` is selected. It is the same arithmetic, emitted by the
-same generator, with 532 clocks of latency instead of 523.
+Each stage block is counter → that stage's generated decode → twiddle ROM →
+complex multiplier at that stage's width, fed from registers. It is a block, not
+the routed upstream path. The synthetic block matches no generated stage (the
+first record's −6.19 ns was this block).
 
-**Risk: 100 MHz is not demonstrated.** About 1 ns of margin at slow has to
+So the upstream schedule of record (`pipeline=1`) is not expected to close
+100 MHz: all three generated twiddle paths miss at slow. `pipeline=4` is
+selected. It is the same arithmetic, emitted by the same generator, with 532
+clocks of latency instead of 523.
+
+**Risk: 100 MHz is not demonstrated.** About 0.9 ns of margin at slow has to
 absorb wires, clock skew and 0.2 ns uncertainty.
 
 - Borrowed, different PDK: upstream's routed `pipeline=4`
@@ -81,9 +103,10 @@ absorb wires, clock skew and 0.2 ns uncertainty.
   Upstream's first STA found its worst path on this net. Expect to need a
   registered input/output stage or clock gating.
 - Full-chip pre-layout STA was not run: without buffering it is not meaningful.
-- The SRAM read is 5.02 to 5.44 ns clock-to-out at slow (Liberty table range),
-  leaving about 4.3 ns for bank selection, routing and setup.
-- 150 MHz (6.67 ns) is not met by either 8.67/8.73 ns block at slow.
+- The SRAM read is 5.02 to 5.44 ns clock-to-out at slow (Liberty table range)
+  and drives the output ports; see "Read schedule".
+- 150 MHz (6.67 ns) is not met at slow by the `pipeline=4` stage blocks
+  (7.91 to 8.87 ns) or the FIR tap (8.73 ns).
 
 **Needed to validate:** post-route STA of the integrated block at the three
 corners. If it misses, the answer is design work; lowering the row needs a new
@@ -99,11 +122,34 @@ The I/O delays and uncertainties in the spec are assumptions, not derived.
 |---|---|---|---|
 | Reorder buffer, 2 banks × 256 × 32 | 16,384 | one bank writes, the **other** bank reads | two single-port 256 × 32, exactly |
 | SDF delay lines, depths 128, 64 … 1, width 34 to 48 | 9,164 | one read and one write each | needs two-port macros |
-| FIR delay line and coefficients | about 1.5 k | all 32 taps in parallel | none |
+| FIR delay line and two coefficient banks | about 2 k | all 32 taps in parallel | none |
 
-Upstream's buffer reads combinationally; SRAM reads are synchronous. The wrapper
-must issue the read address one enabled clock early and hold the output through
-stalls. That is a change to storage only, checked by equivalence item 1.
+### Read schedule
+
+Upstream's buffer reads combinationally and the generated top registers the
+result (`out_re <= r_re` when enabled). The SRAM's synchronous read **takes the
+place of that register**. No address is issued early:
+
+- On each enabled clock, bank `cw[8]` writes at `cw[7:0]` and the other bank
+  reads at bit-reversed `cw[7:0]`. A bank never does both, including at the
+  swap: at `cw=255` bank 0 writes 255 while bank 1 reads; at `cw=256` bank 1
+  writes 0 while bank 0 reads 0.
+- `A_MEN` is the pipeline enable, so a stalled macro holds its output.
+- The output bank select is `~cw[8]` registered on the same enabled edge. Data,
+  `out_valid` and the frame markers keep upstream's timing and latency.
+
+[`sram_reorder_tb.sv`](DR-0001-evidence/sram_reorder_tb.sv) compares this with
+the pinned `fft_reorder` plus output register over 8 back-to-back frames, with
+random stalls and a forced stall on both sides of every swap: no mismatch, and
+a corrupted bank select fails. It uses the PDK behavioural model at zero delay,
+on the reorder stage alone; it is not the wrapper RTL.
+
+This changes the generated top's output stage as well as the memory, so it needs
+a generator option or a wrapper variant, checked by equivalence item 1. The
+output ports are then driven by the macro through a bank multiplexer. At slow,
+5.44 ns clock-to-out plus the 2.0 ns output delay and 0.2 ns uncertainty leaves
+about 2.3 ns for that multiplexer and its wires. If that fails, an extra output
+register adds one clock of latency, which equivalence item 1 permits if recorded.
 
 ### Macro views and qualification
 
@@ -111,7 +157,8 @@ The pinned PDK has GDS, LEF, CDL, Verilog and three-corner Liberty for
 `RM_IHPSG13_1P_256x32_c2_bm_bist` (416.64 × 118.78 µm, 49,489 µm²), and a
 one-cycle access. Caveats: the fast Liberty is −55 °C where the cells' is
 −40 °C; no minimum-period value was found in the Liberty; BIST ports must be
-tied off and `A_DLY` tied to 1. **No silicon qualification record or
+tied off and `A_DLY` tied to 1. The temperature mismatch is why the spec holds
+fast-corner signoff open until a −40 °C view or a recorded bound exists. **No silicon qualification record or
 klt DRC/LVS/ERC result for this macro was found or produced.**
 
 The fleet's own [`sg13g2-sram`](https://github.com/2AMLogic/sg13g2-sram/blob/d132e69bf6b894fdfe0fa1d7e39f0498ed1e57e9/README.md)
@@ -147,7 +194,8 @@ so it needs a new record.
 
 **Checks that would confirm the baseline:** (a) klt DRC on the macro GDS, and
 LVS and ERC on a small wrapper with the macro and its PDN; (b) the SRAM wrapper
-passing equivalence item 1; (c) post-route STA of the address and read paths;
+passing equivalence item 1; (c) post-route STA of the address and read paths, with the fast corner
+qualified as the spec requires;
 (d) placed area against the flop variant.
 
 ## Numerical floor
@@ -194,8 +242,15 @@ requirement and needs its own record.
 `flow/README.md` expects a named tapcell master. The standard-cell LEF has no
 tap or endcap macro, and the sibling
 [`sg13g2-noc` flow](https://github.com/2AMLogic/sg13g2-noc/blob/64954b8b5960dd9e37cb419b6436de4d8c06bf01/layout/smoke/README.md)
-records the same with `power.pdn: true`. The spec adapts that one item.
-Whether klt LVS and ERC handle the SRAM macros is untested; a tool gap found
+records the same with `power.pdn: true`. The spec adapts that one item, and
+requires `power.tapless: true` so that a missing tap master is accepted only for
+a library reported tapless.
+
+A missing-tie count of zero proves nothing if no tie class was checked, so the
+spec requires coverage of both. `klt erc` documents an SG13G2 declaration for
+each (the n-well tap as `Activ` excluding `pSD`, which needs `tap_excludes`);
+neither has been run on this block. If a class cannot be checked, signoff stays
+open. Whether klt LVS and ERC handle the SRAM macros is untested; a tool gap found
 there is filed at `2AMLogic/klayout-tools`.
 
 ## Not established
@@ -203,5 +258,6 @@ there is filed at `2AMLogic/klayout-tools`.
 - Any result on SG13G2 for this repo's RTL: none exists.
 - That 100 MHz closes after layout.
 - FIR implementation, accuracy, area (beyond one tap) and integration.
-- SRAM macro signoff and silicon status.
+- SRAM macro signoff and silicon status, and its timing at −40 °C.
+- FIR coefficient update behaviour: specified, not implemented or tested.
 - Power.
