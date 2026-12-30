@@ -131,11 +131,11 @@ coefficient, twiddle or output sample) that must fail.
 Post-route STA on the routed netlist with extracted parasitics and propagated
 clock. SRAM macros are timed with the PDK's Liberty views.
 
-| Corner | Standard cells | SRAM macro | Setup | Hold |
-|---|---|---|---|---|
-| slow | `slow_1p08V_125C` | `slow_1p08V_125C` | must pass | must pass |
-| typical | `typ_1p20V_25C` | `typ_1p20V_25C` | must pass | must pass |
-| fast | `fast_1p32V_m40C` | a qualified −40 °C view (see below) | must pass | must pass |
+| Corner | Standard cells | SRAM macro | Required checks |
+|---|---|---|---|
+| slow | `slow_1p08V_125C` | `slow_1p08V_125C` | setup, hold, minimum clock pulse width |
+| typical | `typ_1p20V_25C` | `typ_1p20V_25C` | setup, hold, minimum clock pulse width |
+| fast | `fast_1p32V_m40C` | qualified at −40 °C as defined below | setup, hold, minimum clock pulse width |
 
 **The fast corner cannot be signed off today.** The pinned PDK's fast SRAM
 Liberty is `fast_1p32V_m55C`, and nothing on record shows that it bounds the
@@ -143,21 +143,32 @@ macro at −40 °C. A run that mixes it with −40 °C cells is reported, not co
 it can leave cell-to-SRAM and SRAM-to-cell paths at −40 °C unverified. The
 corner stays open until one of these is recorded:
 
-1. a Liberty view of the macro at 1.32 V, −40 °C, from the PDK or from a
-   recorded characterization; or
-2. a recorded characterization of the macro's clock-to-output and of setup and
-   hold on every timed input, at 1.32 V and both −55 and −40 °C over the slew
-   and load range used, with any −40 °C value outside the −55 °C one applied as
-   a margin in STA, separately for setup and hold.
+1. a 1.32 V, −40 °C macro Liberty view from the PDK or a recorded
+   characterization, covering the applicable timing arcs and clock pulse-width
+   requirements, or
+2. characterization at 1.32 V and both −55 and −40 °C, over the slew and load
+   ranges used. Bound clock-to-output and every timed input's setup and hold,
+   applying any adverse difference as an STA margin for the corresponding
+   check. Also characterize each applicable minimum high- or low-pulse
+   requirement over clock slew. Enforce any stricter −40 °C minimum in the
+   propagated-clock pulse-width check and record the resulting slack.
 
-Pass at a corner means: worst slack ≥ 0 and total negative slack = 0, no
-unconstrained endpoints, and no max-capacitance or max-transition violations.
-Setup is expected to bind at slow and hold at fast. The result names the corner
-that actually binds.
+At each corner, setup and hold must each have worst slack ≥ 0 and total
+negative slack = 0, with all endpoints constrained and zero max-capacitance
+or max-transition violations. **Minimum pulse width is a separate pass
+condition.** Use the propagated rising and falling edges at each clock pin
+with a Liberty pulse-width constraint, including `A_CLK` on both SRAM banks.
+For each applicable high or low check the delivered width must meet the
+characterized minimum (slack ≥ 0). Record the source waveform, covered pins
+and checks, and required width, actual width and slack for the worst of each
+type. Account for inactive pins by their mode constraints (e.g. tied-off BIST).
+Missing coverage leaves the corner open. Report the limiting corner for each
+check.
 
 Proposed constraints (assumed, no integrator has stated an interface budget):
-10.0 ns clock, 0.20 ns setup and 0.05 ns hold uncertainty, 2.0 ns input delay
-and 2.0 ns output delay on all non-clock ports.
+10.0 ns clock with rising/falling source edges at 0/5 ns, 0.20 ns setup and
+0.05 ns hold uncertainty, 2.0 ns input delay and 2.0 ns output delay on all
+non-clock ports.
 
 ## Area
 
@@ -190,11 +201,31 @@ PDK versions.
 
 | Check | Pass condition |
 |---|---|
-| DRC | `klt drc` completes on the full chip with zero violations. A waiver needs a decision record |
+| DRC | The full native IHP SG13G2 DRC runs below complete on the final hierarchy with zero unwaived violations. Each waiver needs a decision record |
 | LVS | `klt lvs` with `reference.form: "gate-level-verilog"`: `status: "match"` **and** `power_connectivity.status: "match"` |
 | ERC | `klt erc` with `VDD` and `VSS` declared `"kind": "supply"` over every strap layer: one electrical island per supply. Macro pins `VDD!` and `VDDARRAY!` are on `VDD`, `VSS!` on `VSS` |
 | Well ties | the same `klt erc` run declares both tie classes (n-well tap to `VDD`: `Activ` excluding `pSD`; substrate tap to `VSS`: `Activ` with `pSD`), with no `ties_disclosure`. Coverage: `missing_tie_checked: true`, both classes under `checked`, no `erc.missing_tie` entry under `skipped` or `inapplicable`. Result: zero `missing_tie` findings |
 | PDN | `power.pdn: true`, `power.tapless: true` with `power.tapcell_master: null`, `power.placed.status: "complete"`, filler cells placed, and straps reaching every SRAM macro supply pin |
+
+**DRC coverage.** Use `klt drc --engine klayout` to run the equivalent of the
+pinned PDK's full `run_drc.py --antenna` on the final top cell. Run the main
+`ihp-sg13g2.drc` tables (including FEOL, BEOL, pin, off-grid, angle and
+forbidden layers), `sg13g2_maximal.drc`, `density.drc` and `antenna.drc`,
+with their applicable rules enabled. Both SRAM instances must resolve to layout
+geometry. A curated or minimum deck alone, an abstract macro, a skipped deck
+or a partial run leaves DRC open. Use the [IHP-Open-PDK decks at `e73adb40`](https://github.com/IHP-GmbH/IHP-Open-PDK/tree/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13g2/libs.tech/klayout/tech/drc).
+
+Archive the final GDS hash and top cell, the resolved SRAM master and both
+instance paths, the PDK revision, native deck paths, effective switches and
+rule-value file. Keep the completed log and result database or equivalent
+rule-level report for each deck. Require known coverage against the reviewed
+rule-category manifest for each deck and configuration (e.g.
+`--expect-rule-categories-file`). A `coverage_unknown` result leaves signoff
+open. Account for each waiver by rule and location.
+
+As a regression control, run the same maximal-deck settings on a hierarchical
+fixture containing a 0.20 × 0.20 µm Metal1 square. Its 0.04 µm² area must
+trigger `M1.d` (minimum 0.09 µm²).
 
 [`flow/README.md`](../flow/README.md) also asks for a named tapcell master.
 `sg13g2_stdcell` ships no tap or endcap cells, so for this block that item is

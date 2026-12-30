@@ -47,7 +47,7 @@ grep -E 'Chip area|of which|sg13g2_dfrbpq_1$' full4.log | tail -3
 # block <name> <top> <sources...>
 block() {
   local name=$1 top=$2; shift 2
-  yosys -q -l "$name.log" -p "read_verilog -sv $here/blocks.v $*; hierarchy -top $top; synth -top $top -flatten; dfflibmap -liberty $lib; abc -liberty $lib -constr abc.constr -D 10000; hilomap -hicell sg13g2_tiehi L_HI -locell sg13g2_tielo L_LO; opt_clean -purge; stat -liberty $lib; write_verilog -noattr $name.v"
+  yosys -q -l "$name.log" -p "read_verilog -sv $*; hierarchy -top $top; synth -top $top -flatten; dfflibmap -liberty $lib; abc -liberty $lib -constr abc.constr -D 10000; hilomap -hicell sg13g2_tiehi L_HI -locell sg13g2_tielo L_LO; opt_clean -purge; stat -liberty $lib; write_verilog -noattr $name.v"
   sed -i 's/ signed / /' "$name.v"   # OpenSTA's netlist reader rejects "signed"
   echo "== block $name"; grep -E 'Chip area|of which' "$name.log" | tail -2
   for c in slow_1p08V_125C typ_1p20V_25C fast_1p32V_m40C; do
@@ -71,15 +71,41 @@ T
             print c " arrival_ns=" a " setup_slack_ns=" s }' "sta_${name}_$c.log"
   done
 }
-rom() { echo "$1/fft_twrom.v $1/fft_cmul.v $1/fft_rnd.v"; }
-block cm_pipeline1 cm_top $(rom "$p1")
-block cm_pipeline4 cm_top $(rom p4)
-for s in 1 3 5; do
-  block tw_s${s}_pipeline1 tw_s$s $(rom "$p1")
-  block tw_s${s}_pipeline4 tw_s$s $(rom p4)
+# Compile the probe against a separately elaborated, complete FFT.
+compile_address_check() {
+  local rtl=$1 stage=$2 probe=$3
+  iverilog -g2012 -s twiddle_address_tb -DBLOCK="tw_s$stage" -DROM="u_tw$stage" \
+    -o address.vvp "$here/twiddle_address_tb.sv" "$probe" "$rtl"/*.v
+}
+
+for pipeline in 1 4; do
+  rtl="$p1"
+  if [[ $pipeline == 4 ]]; then rtl=p4; fi
+  rom_sources=("$rtl/fft_twrom.v" "$rtl/fft_cmul.v" "$rtl/fft_rnd.v")
+  block "cm_pipeline$pipeline" cm_top "$here/blocks.v" "${rom_sources[@]}"
+  for s in 1 3 5; do
+    top="tw_s$s"
+    name="${top}_pipeline$pipeline"
+    python3 "$here/twiddle_block.py" "$rtl/fft256.v" "$s" > "${name}_rtl.v"
+    echo "== address check $name"
+    compile_address_check "$rtl" "$s" "${name}_rtl.v"
+    vvp -n address.vvp
+    block "$name" "$top" "${name}_rtl.v" "${rom_sources[@]}"
+  done
 done
-block fir_tap mac_top
-block reorder_flops ro_top "$p1/fft_reorder.v"
+
+# Reproduce the previous runner's use of pipeline=1 offsets in pipeline=4.
+for s in 3 5; do
+  compile_address_check p4 "$s" "tw_s${s}_pipeline1_rtl.v"
+  if vvp -n address.vvp > mismatch.log 2>&1; then
+    echo "stage $s accepted the other pipeline's decoder" >&2
+    exit 1
+  fi
+  grep -q 'ROM address at phase' mismatch.log
+  echo "stage $s: pipeline=1 decoder rejected against pipeline=4 as required"
+done
+block fir_tap mac_top "$here/blocks.v"
+block reorder_flops ro_top "$here/blocks.v" "$p1/fft_reorder.v"
 
 echo "== SRAM 1P 256x32: LEF size (um) and Liberty clk->out / setup table ranges (ns)"
 grep -m1 'SIZE ' sram.lef

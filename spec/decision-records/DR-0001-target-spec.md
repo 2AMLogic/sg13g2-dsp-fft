@@ -22,15 +22,19 @@ It changes spec rows, so it needs the EE review and the market review.
 
 ## Evidence and how far it goes
 
-Recorded output: [`DR-0001-evidence/results-20261230-2.txt`](DR-0001-evidence/results-20261230-2.txt)
-(the earlier [`results-20261230.txt`](DR-0001-evidence/results-20261230.txt) is kept).
-Reproduce with [`DR-0001-evidence/run.sh`](DR-0001-evidence/run.sh).
+The [current evidence record](DR-0001-evidence/results-20261230-3.txt)
+includes the regenerated stage blocks and the DRC and pulse-width controls.
+Run [`run.sh`](DR-0001-evidence/run.sh) with the pinned upstream checkout and
+an empty work directory, then run [`signoff_controls.sh`](DR-0001-evidence/signoff_controls.sh)
+with that same work directory. The [first](DR-0001-evidence/results-20261230.txt)
+and [second](DR-0001-evidence/results-20261230-2.txt) records preserve the
+earlier experiments.
 
-The SG13G2 figures are **exploratory**: Yosys mapping and, for blocks, OpenSTA
-at a 10 ns ideal clock. No placement, wire load, clock tree, extraction or I/O
-delay. Real timing will be worse by an amount not yet known. The scripts call
-Yosys and OpenROAD directly, not klt; signoff runs use klt. PDK files are from
-[IHP-Open-PDK `e73adb40`](https://github.com/IHP-GmbH/IHP-Open-PDK/tree/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13g2/libs.ref).
+The SG13G2 timing figures are **exploratory**. The stage blocks use Yosys
+mapping and OpenSTA in OpenROAD at a 10 ns ideal clock, before placement,
+clock-tree synthesis, extraction, uncertainty or I/O delays. The separate
+signoff controls exercise one Metal1 rule and one SRAM clock pin. PDK files
+come from [IHP-Open-PDK `e73adb40`](https://github.com/IHP-GmbH/IHP-Open-PDK/tree/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13g2).
 
 ## Source gap: there is no FIR to reuse
 
@@ -70,28 +74,35 @@ Pre-layout setup slack at 10 ns:
 
 | Block | slow | typical | fast |
 |---|---|---|---|
-| stage 1 twiddle path (18-bit), `pipeline=1` | **−6.25 ns** | **−0.48 ns** | +3.03 ns |
-| stage 3 twiddle path (20-bit), `pipeline=1` | **−4.72 ns** | +0.47 ns | +3.70 ns |
-| stage 5 twiddle path (22-bit), `pipeline=1` | **−3.84 ns** | +1.06 ns | +4.05 ns |
-| stage 1 twiddle path, `pipeline=4` | +1.88 ns | +4.73 ns | +6.48 ns |
-| stage 3 twiddle path, `pipeline=4` | +1.34 ns | +4.43 ns | +6.30 ns |
-| stage 5 twiddle path, `pipeline=4` | +0.93 ns | +4.13 ns | +6.09 ns |
-| synthetic: stage 1 decode into a 22-bit multiplier, `pipeline=1` / `4` | −6.72 / +1.22 ns | −0.84 / +4.32 ns | +2.78 / +6.21 ns |
+| stage 1 twiddle path (18-bit), `pipeline=1` | **−4.90 ns** | +0.38 ns | +3.62 ns |
+| stage 3 twiddle path (20-bit), `pipeline=1` | **−4.55 ns** | +0.57 ns | +3.71 ns |
+| stage 5 twiddle path (22-bit), `pipeline=1` | **−3.85 ns** | +1.04 ns | +4.06 ns |
+| stage 1 twiddle path, `pipeline=4` | +1.76 ns | +4.67 ns | +6.44 ns |
+| stage 3 twiddle path, `pipeline=4` | +1.51 ns | +4.52 ns | +6.35 ns |
+| stage 5 twiddle path, `pipeline=4` | +0.71 ns | +3.99 ns | +5.99 ns |
+| synthetic: stage 1 decode into a 22-bit multiplier, `pipeline=1` / `4` | −6.19 / +1.11 ns | −0.44 / +4.27 ns | +3.08 / +6.19 ns |
 | one FIR tap (16×16 multiply + 37-bit add) | +1.05 ns | +4.27 ns | +6.20 ns |
 | reorder buffer in flops (not the proposed storage) | +5.96 ns | +7.43 ns | +8.32 ns |
 
-Each stage block is counter → that stage's generated decode → twiddle ROM →
-complex multiplier at that stage's width, fed from registers. It is a block, not
-the routed upstream path. The synthetic block matches no generated stage (the
-first record's −6.19 ns was this block).
+Each stage block takes its decoder, ROM instance, multiplier instance and
+operand widths directly from the corresponding generated `fft256.v`. Stages
+1, 3 and 5 subtract 194, 245 and 4 from the counter for `pipeline=1`, and
+194, 248 and 10 for `pipeline=4`. Registered operands and a free-running
+counter drive each block with enable high. The bench compares the ROM address
+at all 256 phases against the full generated FFT before timing the block.
+Substituting the old pipeline's decoder at stage 3 or 5 fails this comparison.
+
+The previous record paired the `pipeline=4` multipliers with the
+`pipeline=1` decoders. The table uses fresh mappings of all six extracted
+blocks. The synthetic 22-bit comparison still combines parts of two stages.
 
 So the upstream schedule of record (`pipeline=1`) is not expected to close
 100 MHz: all three generated twiddle paths miss at slow. `pipeline=4` is
 selected. It is the same arithmetic, emitted by the same generator, with 532
 clocks of latency instead of 523.
 
-**Risk: 100 MHz is not demonstrated.** About 0.9 ns of margin at slow has to
-absorb wires, clock skew and 0.2 ns uncertainty.
+**100 MHz remains a target.** Stage 5 has the smallest slow-corner setup
+margin, +0.71 ns before wires, clock skew and 0.20 ns setup uncertainty.
 
 - Borrowed, different PDK: upstream's routed `pipeline=4`
   [trial](https://github.com/2AMLogic/sky130-dsp-fft/blob/8f494934badf32b5900df83c4e80617b8ca66405/layout/trial/README.md)
@@ -106,7 +117,7 @@ absorb wires, clock skew and 0.2 ns uncertainty.
 - The SRAM read is 5.02 to 5.44 ns clock-to-out at slow (Liberty table range)
   and drives the output ports; see "Read schedule".
 - 150 MHz (6.67 ns) is not met at slow by the `pipeline=4` stage blocks
-  (7.91 to 8.87 ns) or the FIR tap (8.73 ns).
+  (8.02 to 9.09 ns) or the FIR tap (8.73 ns).
 
 **Needed to validate:** post-route STA of the integrated block at the three
 corners. If it misses, the answer is design work; lowering the row needs a new
@@ -157,9 +168,18 @@ The pinned PDK has GDS, LEF, CDL, Verilog and three-corner Liberty for
 `RM_IHPSG13_1P_256x32_c2_bm_bist` (416.64 × 118.78 µm, 49,489 µm²), and a
 one-cycle access. Caveats: the fast Liberty is −55 °C where the cells' is
 −40 °C; no minimum-period value was found in the Liberty; BIST ports must be
-tied off and `A_DLY` tied to 1. The temperature mismatch is why the spec holds
-fast-corner signoff open until a −40 °C view or a recorded bound exists. **No silicon qualification record or
-klt DRC/LVS/ERC result for this macro was found or produced.**
+tied off and `A_DLY` tied to 1. The fast corner stays open until the SRAM has a
+qualified −40 °C view or a measured bound covering both data timing and
+minimum clock pulse widths.
+
+The slow Liberty specifies a 0.40 ns minimum high pulse at `A_CLK`. In the
+single-macro STA control, a 10 ns clock with a 5.00 ns high pulse passed by
+4.60 ns. Reducing only the high pulse to 0.30 ns produced −0.10 ns pulse-width
+slack while setup and hold still passed. The integration must check the actual
+waveform delivered to both banks after routing.
+
+**Macro qualification remains open.** There is no silicon qualification record
+or full DRC/LVS/ERC result for this macro here.
 
 The fleet's own [`sg13g2-sram`](https://github.com/2AMLogic/sg13g2-sram/blob/d132e69bf6b894fdfe0fa1d7e39f0498ed1e57e9/README.md)
 256 × 32 macro is partly routed, with a proposed spec and schematic-level
@@ -192,11 +212,10 @@ Cell areas are not die area: utilization, PDN and macro halos are excluded.
 buffer goes back to flops (the pinned RTL unchanged). That changes a spec row,
 so it needs a new record.
 
-**Checks that would confirm the baseline:** (a) klt DRC on the macro GDS, and
-LVS and ERC on a small wrapper with the macro and its PDN; (b) the SRAM wrapper
-passing equivalence item 1; (c) post-route STA of the address and read paths, with the fast corner
-qualified as the spec requires;
-(d) placed area against the flop variant.
+**Checks that would confirm the baseline** include full native DRC on the macro
+GDS and final hierarchy, LVS and ERC on its wrapper and PDN, equivalence item 1,
+post-route timing of the address and read paths and clocks at both banks
+(including fast-corner qualification), and placed area against the flop variant.
 
 ## Numerical floor
 
@@ -238,6 +257,13 @@ the options are a symmetric or folded FIR, which narrows the "programmable"
 requirement and needs its own record.
 
 ## Signoff definitions
+
+The curated SG13G2 deck reported zero violations on a top cell containing a
+single child with a 0.20 × 0.20 µm Metal1 square. On the same GDS and top
+cell, the native IHP maximal deck reported one `M1.d` violation. The control
+uses [klayout-tools `377a3719`](https://github.com/2AMLogic/klayout-tools/tree/377a371962bfb448fdf6ff67c444ed79983102dc).
+The final GDS must pass the native checks over the complete SRAM hierarchy,
+as defined in the [physical signoff rows](../target-spec.md#physical-signoff).
 
 `flow/README.md` expects a named tapcell master. The standard-cell LEF has no
 tap or endcap macro, and the sibling

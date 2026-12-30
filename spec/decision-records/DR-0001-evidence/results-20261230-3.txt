@@ -1,0 +1,137 @@
+# Run of run.sh and signoff_controls.sh, 2026-12-30 UTC.
+# Supersedes the block timing in results-20261230-2.txt. That run used the
+# pipeline=1 stage 3/5 decoders with pipeline=4 multipliers. All stage blocks
+# here were extracted from their respective tops and remapped. The synthetic
+# cm_* comparison was also remapped after the handwritten stage modules were removed.
+# FFT upstream: 8f494934badf32b5900df83c4e80617b8ca66405
+# IHP PDK: e73adb4045731ddec21634146d536380057f6a26
+# klayout-tools: 377a371962bfb448fdf6ff67c444ed79983102dc
+# fft256.v pipeline=1 sha256=5b3ad773cfeed6e483b2fb0e939d291d4b45ecca27ec9ecf79cf9640158bf180
+# fft256.v pipeline=4 sha256=65a05ed29e09cc49ec4cb299bacfb643d8c4a4fd087d68f82e57f9676cb67b62
+
+== tools
+Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Release, GNU /usr/bin/c++ 13.3.0)
+26Q3-1510-g6cb3f2b704
+== sqnr (simulated, FFT only)
+out=16 random50     min_sqnr_db=65.65 overflow=0
+out=16 random70     min_sqnr_db=68.60 overflow=0
+out=16 tone50       min_sqnr_db=67.60 overflow=0
+out=16 tone90       min_sqnr_db=72.75 overflow=0
+out=16 multitone50  min_sqnr_db=61.43 overflow=0
+out=16 multitone90  min_sqnr_db=66.70 overflow=0
+out=16 impulse50    min_sqnr_db=41.99 overflow=0
+out=18 impulse50    min_sqnr_db=54.94 overflow=0
+out=20 impulse50    min_sqnr_db=65.65 overflow=0
+out=16 impulse90    min_sqnr_db=46.69 overflow=0
+out=18 impulse90    min_sqnr_db=60.10 overflow=0
+out=20 impulse90    min_sqnr_db=70.70 overflow=0
+out=16 random25     min_sqnr_db=59.28 overflow=0
+out=16 random10     min_sqnr_db=51.65 overflow=0
+== reorder buffer in SRAM, synchronous read (behavioural, no timing)
+frames=8 enabled_clocks=2048 checks=2440 swap_stall_clocks=48 errors=0
+PASS
+negative control (+mutate) failed as required
+== full FFT, pipeline=1, all flops, flat, mapped with no timing constraint
+    26047 1.28E+06   sg13g2_dfrbpq_1
+   Chip area for module '\fft256_stream': 2171568.835800
+     of which used for sequential elements: 1276011.273600 (58.76%)
+== full FFT, pipeline=4, all flops, flat, mapped with no timing constraint
+    26870 1.32E+06   sg13g2_dfrbpq_1
+   Chip area for module '\fft256_stream': 2233018.935000
+     of which used for sequential elements: 1316329.056000 (58.95%)
+== block cm_pipeline1
+   Chip area for module '\cm_top': 86203.278000
+     of which used for sequential elements: 4702.924800 (5.46%)
+slow_1p08V_125C arrival_ns=15.97 setup_slack_ns=-6.19
+typ_1p20V_25C arrival_ns=10.32 setup_slack_ns=-0.44
+fast_1p32V_m40C arrival_ns=6.84 setup_slack_ns=3.08
+== address check tw_s1_pipeline1
+ROM address matches generated FFT at all 256 phases
+== block tw_s1_pipeline1
+   Chip area for module '\tw_s1': 73588.435200
+     of which used for sequential elements: 3919.104000 (5.33%)
+slow_1p08V_125C arrival_ns=14.67 setup_slack_ns=-4.90
+typ_1p20V_25C arrival_ns=9.49 setup_slack_ns=0.38
+fast_1p32V_m40C arrival_ns=6.30 setup_slack_ns=3.62
+== address check tw_s3_pipeline1
+ROM address matches generated FFT at all 256 phases
+== block tw_s3_pipeline1
+   Chip area for module '\tw_s3': 77201.926200
+     of which used for sequential elements: 4213.036800 (5.46%)
+slow_1p08V_125C arrival_ns=14.33 setup_slack_ns=-4.55
+typ_1p20V_25C arrival_ns=9.30 setup_slack_ns=0.57
+fast_1p32V_m40C arrival_ns=6.20 setup_slack_ns=3.71
+== address check tw_s5_pipeline1
+ROM address matches generated FFT at all 256 phases
+== block tw_s5_pipeline1
+   Chip area for module '\tw_s5': 70840.261800
+     of which used for sequential elements: 4506.969600 (6.36%)
+slow_1p08V_125C arrival_ns=13.63 setup_slack_ns=-3.85
+typ_1p20V_25C arrival_ns=8.84 setup_slack_ns=1.04
+fast_1p32V_m40C arrival_ns=5.86 setup_slack_ns=4.06
+== block cm_pipeline4
+   Chip area for module '\cm_top': 104411.008800
+     of which used for sequential elements: 19203.609600 (18.39%)
+slow_1p08V_125C arrival_ns=8.67 setup_slack_ns=1.11
+typ_1p20V_25C arrival_ns=5.60 setup_slack_ns=4.27
+fast_1p32V_m40C arrival_ns=3.73 setup_slack_ns=6.19
+== address check tw_s1_pipeline4
+ROM address matches generated FFT at all 256 phases
+== block tw_s1_pipeline4
+   Chip area for module '\tw_s1': 88772.619600
+     of which used for sequential elements: 16852.147200 (18.98%)
+slow_1p08V_125C arrival_ns=8.02 setup_slack_ns=1.76
+typ_1p20V_25C arrival_ns=5.20 setup_slack_ns=4.67
+fast_1p32V_m40C arrival_ns=3.48 setup_slack_ns=6.44
+== address check tw_s3_pipeline4
+ROM address matches generated FFT at all 256 phases
+== block tw_s3_pipeline4
+   Chip area for module '\tw_s3': 94144.491000
+     of which used for sequential elements: 17929.900800 (19.05%)
+slow_1p08V_125C arrival_ns=8.27 setup_slack_ns=1.51
+typ_1p20V_25C arrival_ns=5.35 setup_slack_ns=4.52
+fast_1p32V_m40C arrival_ns=3.57 setup_slack_ns=6.35
+== address check tw_s5_pipeline4
+ROM address matches generated FFT at all 256 phases
+== block tw_s5_pipeline4
+   Chip area for module '\tw_s5': 90668.062800
+     of which used for sequential elements: 17635.968000 (19.45%)
+slow_1p08V_125C arrival_ns=9.09 setup_slack_ns=0.71
+typ_1p20V_25C arrival_ns=5.89 setup_slack_ns=3.99
+fast_1p32V_m40C arrival_ns=3.93 setup_slack_ns=5.99
+stage 3: pipeline=1 decoder rejected against pipeline=4 as required
+stage 5: pipeline=1 decoder rejected against pipeline=4 as required
+== block fir_tap
+   Chip area for module '\mac_top': 27581.450400
+     of which used for sequential elements: 5192.812800 (18.83%)
+slow_1p08V_125C arrival_ns=8.73 setup_slack_ns=1.05
+typ_1p20V_25C arrival_ns=5.60 setup_slack_ns=4.27
+fast_1p32V_m40C arrival_ns=3.72 setup_slack_ns=6.20
+== block reorder_flops
+   Chip area for module '\ro_top': 1456648.968600
+     of which used for sequential elements: 806257.670400 (55.35%)
+slow_1p08V_125C arrival_ns=3.82 setup_slack_ns=5.96
+typ_1p20V_25C arrival_ns=2.44 setup_slack_ns=7.43
+fast_1p32V_m40C arrival_ns=1.60 setup_slack_ns=8.32
+== SRAM 1P 256x32: LEF size (um) and Liberty clk->out / setup table ranges (ns)
+  SIZE 416.64 BY 118.78 ;
+slow_1p08V_125C rising_edge=5.016..5.435 setup_rising=-1.268..0.974
+typ_1p20V_25C rising_edge=2.989..3.250 setup_rising=-0.819..0.689
+fast_1p32V_m55C rising_edge=1.841..2.002 setup_rising=-0.538..0.505
+
+== signoff_controls.sh (reduced fixtures)
+klt 0.10.16
+KLayout 0.30.14
+26Q3-1510-g6cb3f2b704
+== hierarchical Metal1 area control
+{"deck":"sg13g2_maximal.drc","status":"violations","rule_counts":{"M1.d":1},"top":"TOP","deck_hash":"sha256:1096699369f122a1ec04a6c59233c287134411c1aa081ddff5d668375b42a56d","gds_hash":"sha256:60300b50f250db998fc4e9e55928e467b96029456cfd96c153a69934fe20bd20"}
+== slow SRAM pulse-width control
+min data slack (ns): 1.10
+max data slack (ns): 2.86
+bank/A_CLK (high)                       0.40    5.00    4.60 (MET)
+min data slack (ns): 1.10
+max data slack (ns): 2.86
+bank/A_CLK (high)                       0.40    0.30   -0.10 (VIOLATED)
+
+== same fixture, klt drc m1-area.gds --deck sg13g2 --top TOP --format json
+deck=sg13g2 status=clean violation_count=0
