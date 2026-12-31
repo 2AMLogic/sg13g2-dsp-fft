@@ -5,10 +5,10 @@ Status: RATIFIED
 The merge of this PR ratifies this specification only after the independent EE
 and market keys approve its current head, as [`CLAUDE.md`](../CLAUDE.md)
 requires. Ratification covers every binding row below, with AREA deferred.
-The 100 MHz clock remains proposed. The SQNR row is ratified as a requirement
-and is **not met** on the impulse suites; see the misses recorded in that row.
-See [DR-0001](decision-records/DR-0001-target-spec.md) for the rationale and
-evidence.
+The 100 MHz clock remains proposed. The SQNR row is met in simulation with the
+four-fraction-bit format of
+[DR-0002](decision-records/DR-0002-fraction-bits.md), which replaces the 16-bit
+FFT boundaries of DR-0001. See both records for the rationale and evidence.
 
 The evidence includes a behavioral FIR fixture connected to the pinned FFT
 RTL. The integrated SG13G2 implementation and its physical signoff are open.
@@ -28,16 +28,16 @@ FIR RTL, FIR model or integrated FFT + FIR reference.
 |---|---|
 | FFT size | Fixed 256-point complex transform for v1, forward, natural output order |
 | Streaming rate | 1 complex sample per clock, back-to-back frames, `valid`/`ready` handshake with output frame first/last markers. Input frames are counted from reset |
-| FFT input / output | Signed 16-bit I + 16-bit Q, fixed at the interface. No wider or runtime-selectable I/O modes in v1 |
-| FFT growth and scaling | `stage_widths=17,18,19,20,21,22,23,24` (1 bit/stage), `twiddle_width=16`, three-multiply complex product, convergent rounding, output reduced to 16 bits (net scale 1/256). Defined by upstream [decision 0006](https://github.com/2AMLogic/sky130-dsp-fft/blob/8f494934badf32b5900df83c4e80617b8ca66405/spec/decisions/0006-growth-schedule.md) (operator-selected) and its [fixed-point model](https://github.com/2AMLogic/sky130-dsp-fft/blob/8f494934badf32b5900df83c4e80617b8ca66405/sim/fixedpoint_model.py) |
-| FFT input range and overflow | The integrator must keep FFT inputs within 0.707 FS per component for the worst-case no-overflow guarantee, including the FIR output when using the chain. The FFT wraps on overflow and exposes no overflow flag |
-| FFT RTL configuration | upstream [`rtl/params/fft256.pipeline4.params`](https://github.com/2AMLogic/sky130-dsp-fft/blob/8f494934badf32b5900df83c4e80617b8ca66405/rtl/params/fft256.pipeline4.params) (sha256 `7bffe2d7…4f3a3b`): same arithmetic as the schedule of record, deeper pipeline |
+| FFT input / output | Signed 20-bit I + 20-bit Q with four fraction bits (Q16.4), fixed. The block's sample input (the FIR input) is signed 16-bit I + 16-bit Q; a sample fed to the FFT alone has zero fraction bits. No runtime-selectable I/O modes in v1 |
+| FFT growth and scaling | `stage_widths=21,22,23,24,25,26,27,28` (1 bit/stage), `twiddle_width=16`, three-multiply complex product, convergent rounding, output reduced to 20 bits (net scale 1/256). Upstream's schedule with four more bits throughout, following upstream [decision 0006](https://github.com/2AMLogic/sky130-dsp-fft/blob/8f494934badf32b5900df83c4e80617b8ca66405/spec/decisions/0006-growth-schedule.md) (operator-selected) and its [fixed-point model](https://github.com/2AMLogic/sky130-dsp-fft/blob/8f494934badf32b5900df83c4e80617b8ca66405/sim/fixedpoint_model.py) |
+| FFT input range and overflow | The integrator must keep FFT inputs within 0.707 FS (FS = 32767 input units, fraction bits aside) per component for the worst-case no-overflow guarantee, including the FIR output when using the chain. The FFT wraps on overflow and exposes no overflow flag |
+| FFT RTL configuration | upstream generator at the pinned commit with [`rtl/params/fft256.pipeline4.q4.params`](../rtl/params/fft256.pipeline4.q4.params) (sha256 `9fe4fae8…518ea9`): upstream `fft256.pipeline4.params` with every data width four bits wider. Wrapper data ports widened to match |
 | FIR | 32 taps, one new sample per clock, placed **before** the FFT. Arbitrary (not necessarily symmetric) real coefficients, one set applied to I and to Q |
 | FIR coefficients | 32 × signed 16-bit, Q1.15, runtime-programmable over a register bus. A new set takes effect whole, at an input frame boundary. See "Coefficient update" |
-| FIR output | Full-precision accumulation (37 signed bits suffice for 32 products), then one convergent rounding by 2⁻¹⁵ and saturation to signed 16-bit |
-| Numerical accuracy | SQNR ≥ 60 dB minimum per frame for the named tone, multi-tone, noise and impulse suites at their specified 0.5–0.9 FS amplitudes. SQNR falls at lower levels. Impulse output must also match the fixed-point model. **Recorded misses (simulation, `impulse50` / `impulse90`):** FFT alone 41.99 / 46.69 dB, FIR set B 38.95 / 43.09 dB, chain set A 41.96 / 46.67 dB. The limit is not relaxed; repair is tracked in [#7](https://github.com/2AMLogic/sg13g2-dsp-fft/issues/7) |
+| FIR output | Full-precision accumulation (37 signed bits suffice for 32 products), then one convergent rounding by 2⁻¹¹ (four fraction bits kept) and saturation to signed 20-bit Q16.4 |
+| Numerical accuracy | SQNR ≥ 60 dB minimum per frame for the named tone, multi-tone, noise and impulse suites at their specified 0.5–0.9 FS amplitudes. SQNR falls at lower levels. Impulse output must also match the fixed-point model. Met in simulation; smallest binding figure 63.05 dB ([DR-0002](decision-records/DR-0002-fraction-bits.md)) |
 | Library and supply | Target operating envelope for qualification: `sg13g2_stdcell`, 1.2 V ± 10 % (1.08 to 1.32 V), −40 to 125 °C. See [Timing](#timing) for the open SRAM qualification |
-| Delay-line storage | FFT reorder buffer: two `RM_IHPSG13_1P_256x32_c2_bm_bist` PDK SRAM macros, one per bank, read synchronously in place of the FFT output register. FFT feedback delay lines, FIR delay line and both coefficient banks: flip-flops |
+| Delay-line storage | FFT reorder buffer: two `RM_IHPSG13_1P_256x48_c2_bm_bist` PDK SRAM macros, one per bank, read synchronously in place of the FFT output register. FFT feedback delay lines, FIR delay line and both coefficient banks: flip-flops |
 | Physical signoff | Final-GDS DRC, power-aware LVS/ERC, placed PDN and synthesized and post-route equivalence, as defined below. Closure open |
 
 ## Proposed and deferred rows
@@ -52,7 +52,6 @@ FIR RTL, FIR model or integrated FFT + FIR reference.
 | Row | Stretch |
 |---|---|
 | FFT size | 1024-point or runtime-selectable |
-| Word width | 18-bit |
 | SQNR | ≥ 70 dB |
 | FIR | 64-tap or decimating |
 | Clock | 150 MHz at the same corners and checks |
@@ -97,8 +96,9 @@ at a commit must each fail.
 
 ## Numerical accuracy
 
-**Reference.** IEEE double precision. FFT: unscaled forward DFT of the same
-integer input frame, with the candidate's 1/256 scale undone. FIR: direct-form
+**Reference.** IEEE double precision. Candidate codes are read as Q16.4
+(divided by 16). FFT: unscaled forward DFT of the same integer input frame,
+with the candidate's 1/256 scale undone. FIR: direct-form
 convolution with the same quantized coefficients `h/32768`, no rounding or
 saturation. Chain: double-precision DFT of the double-precision FIR output.
 
@@ -116,14 +116,12 @@ The floor applies at these amplitudes only; SQNR falls with input level.
 | tone | `tone50`, `tone90` | upstream [`sim/vectors.py`](https://github.com/2AMLogic/sky130-dsp-fft/blob/8f494934badf32b5900df83c4e80617b8ca66405/sim/vectors.py): one tone at bin 32.3, 0.5 / 0.9 FS | **binds** |
 | noise | `random50`, `random70` | upstream: uniform random I/Q, 0.5 / 0.7 FS | **binds** |
 | multi-tone | `multitone50`, `multitone90` | four equal tones at bins 11.3, 47.7, −30.2, −101.6, peak sum 0.5 / 0.9 FS, random phases (generator: [`sqnr.py`](decision-records/DR-0001-evidence/sqnr.py)) | **binds** |
-| impulse | `impulse50`, `impulse90` | one nonzero complex sample per frame, magnitude 0.5 / 0.9 FS, random phase and position (same file) | **binds** (missed, see below); output must also match the fixed-point model bit for bit |
+| impulse | `impulse50`, `impulse90` | one nonzero complex sample per frame, magnitude 0.5 / 0.9 FS, random phase and position (same file) | **binds**; output must also match the fixed-point model bit for bit |
 
-The pinned FFT reaches 41.99 / 46.69 dB on the two impulse sets, so it misses
-the floor with the fixed 1/256 scale and 16-bit output. FIR set B and chain set
-A miss it too, as listed in the row above. These are open failures of a
-ratified requirement, tracked in [#7](https://github.com/2AMLogic/sg13g2-dsp-fft/issues/7). DR-0001
-records the misses and the wider-output experiment. A change to the interface,
-scaling or requirement needs a decision record and both reviews.
+With 16-bit FIR and FFT outputs the impulse sets missed the floor (DR-0001).
+DR-0002 records the four-fraction-bit repair and its simulated figures; chain
+set B reaches 19.14 / 24.86 dB on `impulse50` / `impulse90`. A change to the
+interface, scaling or requirement needs a decision record and both reviews.
 
 **Configurations subject to the floor.** These apply to all four suite
 families.
@@ -226,13 +224,14 @@ The README's AREA row is **deferred**: no area bound is set. It is set by a
 later decision record from the first placed SG13G2 layout containing the FFT,
 the FIR and the SRAM macros. That layout must report the core bounding box
 and its area, standard-cell area, SRAM footprint and placement utilization.
-DR-0001 gives exploratory estimates for planning.
+DR-0001 and DR-0002 give exploratory estimates for planning.
 
 ## Equivalence
 
 All must hold before signoff. Equivalence for the integrated SG13G2 layout is
 open. "Pinned reference" is the upstream fixed-point model and RTL at the
-commit above, extended by this repo's FIR model.
+commit above, at the widths of this repo's parameter file, extended by this
+repo's FIR model.
 
 1. **RTL against the pinned reference:** bit-exact samples and frame markers
    over full back-to-back frames, with random input gaps, output

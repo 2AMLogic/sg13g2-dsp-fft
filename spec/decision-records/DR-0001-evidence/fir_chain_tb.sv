@@ -2,14 +2,24 @@
 // Zero-delay behavioural FIR fixture driving the pinned FFT stream wrapper.
 // The direct sum verifies arithmetic and scheduling. It is not a P&R candidate.
 `timescale 1ns/1ps
-module fir_chain_tb;
+module fir_chain_tb #(
+    // Fraction bits on the FIR output and FFT input/output. 0 is DR-0001's
+    // 16-bit format; DR-0002 uses 4.
+    parameter integer FRAC = 0
+);
+  localparam integer W = 16 + FRAC;
   localparam integer LATENCY = 532;
   localparam integer TAPS = 32;
   logic clk = 0;
   always #5 clk = !clk;
 
   logic rst, in_valid, in_ready, out_ready, out_valid, out_first, out_last;
-  logic signed [15:0] in_re, in_im, fir_re, fir_im, out_re, out_im;
+  logic signed [15:0] in_re, in_im;
+  logic signed [W-1:0] fir_re, fir_im, out_re, out_im;
+  // In bypass the integer samples enter the FFT with zero fraction bits.
+  logic signed [W-1:0] direct_re, direct_im;
+  assign direct_re = $signed(in_re) * (1 << FRAC);
+  assign direct_im = $signed(in_im) * (1 << FRAC);
   logic signed [15:0] active_bank [0:TAPS-1], shadow_bank [0:TAPS-1];
   logic signed [15:0] history_re [1:TAPS-1], history_im [1:TAPS-1];
   logic [7:0] phase;
@@ -20,20 +30,24 @@ module fir_chain_tb;
 
   fft256_stream fft (
       .clk(clk), .rst(rst), .in_valid(in_valid), .in_ready(in_ready),
-      .in_re(bypass ? in_re : fir_re), .in_im(bypass ? in_im : fir_im),
+      .in_re(bypass ? direct_re : fir_re), .in_im(bypass ? direct_im : fir_im),
       .out_valid(out_valid), .out_ready(out_ready), .out_re(out_re),
       .out_im(out_im), .out_first(out_first), .out_last(out_last)
   );
 
   // Arithmetic right shift gives the floor. Bits discarded by that shift
   // determine whether to round up, including the ties on negative inputs.
-  function automatic signed [15:0] round_saturate(input logic signed [36:0] sum);
+  function automatic signed [W-1:0] round_saturate(input logic signed [36:0] sum);
+    localparam integer DROP = 15 - FRAC;
+    localparam integer MAX = (1 << (W - 1)) - 1;
     logic signed [36:0] result;
-    result = sum >>> 15;
-    if (sum[14] && ((|sum[13:0]) || result[0])) result = result + 1;
-    if (result > 32767) return 32767;
-    if (result < -32768) return -32768;
-    return result[15:0];
+    logic sticky;
+    result = sum >>> DROP;
+    sticky = |(sum & ((37'sd1 << (DROP - 1)) - 1));
+    if (sum[DROP-1] && (sticky || result[0])) result = result + 1;
+    if (result > MAX) return MAX;
+    if (result < -MAX - 1) return -MAX - 1;
+    return result[W-1:0];
   endfunction
 
   assign apply_bank = pending && phase == (early ? 8'hff : 8'h00);
@@ -90,9 +104,9 @@ module fir_chain_tb;
   integer stimulus, expected, rc, cycles = 0, sent = 0, received = 0;
   integer total_fir = 0, total_fft = 0, gaps = 0, stalls = 0;
   integer check_pending, fir_gold_re, fir_gold_im;
-  logic signed [15:0] fft_gold_re, fft_gold_im, observed_re;
+  logic signed [W-1:0] fft_gold_re, fft_gold_im, observed_re;
   logic ready, valid, held;
-  logic [31:0] held_data;
+  logic [2*W-1:0] held_data;
   reg [8*128-1:0] stimulus_line;
   string stimulus_path, expected_path;
   initial begin
@@ -149,7 +163,7 @@ module fir_chain_tb;
           if ($fscanf(expected, "%d%d", fft_gold_re, fft_gold_im) != 2)
             $fatal(1, "unexpected FFT transfer at output %0d", received);
           observed_re = out_re;
-          if (corrupt_output && total_fft == 0) observed_re = out_re ^ 16'h0010;
+          if (corrupt_output && total_fft == 0) observed_re = out_re ^ 'h0010;
           if (observed_re !== fft_gold_re || out_im !== fft_gold_im)
             $fatal(1, "FFT data mismatch at output %0d: (%0d,%0d) != (%0d,%0d)",
                    received, observed_re, out_im, fft_gold_re, fft_gold_im);

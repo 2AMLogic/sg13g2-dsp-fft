@@ -1,0 +1,175 @@
+# DR-0002 evidence record, 2026-12-31 UTC. Supersedes the binding impulse
+# verdicts of ../DR-0001-evidence/results-20261231.txt for the 4-fraction-bit
+# format only; the 16-bit figures there stand.
+# FFT upstream: 8f494934badf32b5900df83c4e80617b8ca66405
+# IHP PDK: e73adb4045731ddec21634146d536380057f6a26
+# Python 3.12.3, NumPy 2.6.0, Icarus Verilog 13.0
+
+== fir_chain.py <upstream> <work> --params rtl/params/fft256.pipeline4.q4.params
+Pinned FFT 8f494934badf32b5900df83c4e80617b8ca66405, pipeline=4; NumPy 2.6.0
+Params fft256.pipeline4.q4.params sha256=9fe4fae88fab327b2f14f2b8d4c331c7690e210cb22eb6b967c7998375518ea9, fraction bits=4
+Streaming and coefficient controls: PASS: 4240 FIR samples, 2613 FFT bins, 320 input gaps, 365 output stalls
+Streaming mutation early: rejected
+Streaming mutation clear_history: rejected
+random50     FFT bit-exact: PASS: 0 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+random50     A   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+random50     corrupted chain output: rejected
+random50     B   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+random70     FFT bit-exact: PASS: 0 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+random70     A   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+random70     corrupted chain output: rejected
+random70     B   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+tone50       FFT bit-exact: PASS: 0 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+tone50       A   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+tone50       corrupted chain output: rejected
+tone50       B   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+tone90       FFT bit-exact: PASS: 0 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+tone90       A   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+tone90       corrupted chain output: rejected
+tone90       B   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+multitone50  FFT bit-exact: PASS: 0 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+multitone50  A   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+multitone50  corrupted chain output: rejected
+multitone50  B   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+multitone90  FFT bit-exact: PASS: 0 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+multitone90  A   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+multitone90  corrupted chain output: rejected
+multitone90  B   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+impulse50    FFT bit-exact: PASS: 0 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+impulse50    A   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+impulse50    corrupted chain output: rejected
+impulse50    B   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+impulse90    FFT bit-exact: PASS: 0 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+impulse90    A   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+impulse90    corrupted chain output: rejected
+impulse90    B   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+
+SQNR minimum over 100 frames per suite (zero-based worst frame)
+random50     FFT alone  86.70 dB (frame 49): PASS
+random50     FIR A     113.80 dB (frame 17): PASS
+random50     chain A    86.70 dB (frame 25): PASS
+random50     FIR B     110.09 dB (frame 25): PASS
+random50     chain B    84.48 dB (frame 25): report only
+random70     FFT alone  88.00 dB (frame 98): PASS
+random70     FIR A     116.62 dB (frame 79): PASS
+random70     chain A    87.88 dB (frame 20): PASS
+random70     FIR B     113.20 dB (frame 12): PASS
+random70     chain B    86.49 dB (frame 79): report only
+tone50       FFT alone  89.63 dB (frame 29): PASS
+tone50       FIR A     116.33 dB (frame 33): PASS
+tone50       chain A    89.51 dB (frame 21): PASS
+tone50       FIR B     115.70 dB (frame 31): PASS
+tone50       chain B    89.34 dB (frame 93): report only
+tone90       FFT alone  92.23 dB (frame 81): PASS
+tone90       FIR A     121.16 dB (frame 41): PASS
+tone90       chain A    92.05 dB (frame 65): PASS
+tone90       FIR B      73.48 dB (frame 61): PASS
+tone90       chain B    73.43 dB (frame 61): report only
+multitone50  FFT alone  84.46 dB (frame 22): PASS
+multitone50  FIR A     109.80 dB (frame 27): PASS
+multitone50  chain A    84.40 dB (frame 53): PASS
+multitone50  FIR B     108.43 dB (frame 28): PASS
+multitone50  chain B    83.42 dB (frame 0): report only
+multitone90  FFT alone  87.73 dB (frame 74): PASS
+multitone90  FIR A     114.85 dB (frame 12): PASS
+multitone90  chain A    87.78 dB (frame 63): PASS
+multitone90  FIR B     113.53 dB (frame 56): PASS
+multitone90  chain B    87.17 dB (frame 12): report only
+impulse50    FFT alone  65.65 dB (frame 36): PASS
+impulse50    FIR A     112.54 dB (frame 49): PASS
+impulse50    chain A    65.51 dB (frame 36): PASS
+impulse50    FIR B      63.05 dB (frame 6): PASS
+impulse50    chain B    19.14 dB (frame 6): report only
+impulse90    FFT alone  70.70 dB (frame 10): PASS
+impulse90    FIR A     117.61 dB (frame 22): PASS
+impulse90    chain A    70.07 dB (frame 10): PASS
+impulse90    FIR B      66.58 dB (frame 6): PASS
+impulse90    chain B    24.86 dB (frame 6): report only
+SQNR conformance: PASS (0 of 32 binding cases missed 60 dB)
+Process exit status 0
+
+== widths.py <upstream>   (model only)
+F E suite      FFT alone  FIR A   FIR B   chain A  chain B (minimum SQNR, dB)
+0 2 impulse50    54.94    90.31  38.95    54.94     7.28
+0 2 impulse90    60.10    94.45  43.09    60.07    13.52
+0 3 impulse50    60.57    90.31  38.95    60.51    14.39
+0 3 impulse90    65.11    94.45  43.09    65.34    18.69
+3 3 impulse50    60.61   107.55  55.11    60.60    14.44
+3 3 impulse90    65.11   111.67  59.93    65.34    18.76
+3 4 impulse50    65.65   107.55  55.11    65.51    19.14
+3 4 impulse90    70.70   111.67  59.93    70.07    24.86
+4 2 impulse50    54.94   112.54  63.05    54.94     7.29
+4 2 impulse90    60.25   117.61  66.58    60.07    13.53
+4 3 impulse50    60.61   112.54  63.05    60.60    14.44
+4 3 impulse90    65.11   117.61  66.58    65.34    18.77
+4 4 impulse50    65.65   112.54  63.05    65.51    19.14
+4 4 impulse90    70.70   117.61  66.58    70.07    24.86
+5 4 impulse50    65.65   118.28  67.48    65.51    19.14
+5 4 impulse90    70.70   123.48  74.98    70.07    24.86
+
+== cost.sh <upstream> <work>   (container pull log removed)
+== tools
+Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Release, GNU /usr/bin/c++ 13.3.0)
+26Q3-1510-g6cb3f2b704 
+== reorder buffer, 20-bit I/Q in two 256x48 macros (behavioural, no timing)
+frames=8 enabled_clocks=2048 checks=2434 swap_stall_clocks=48 errors=0
+PASS
+negative control (+mutate) failed as required
+== full FFT, 16-bit, all flops, flat, mapped with no timing constraint
+    26870 1.32E+06   sg13g2_dfrbpq_1
+   Chip area for module '\fft256_stream': 2233018.935000
+     of which used for sequential elements: 1316329.056000 (58.95%)
+== full FFT, 20-bit, all flops, flat, mapped with no timing constraint
+    33198 1.63E+06   sg13g2_dfrbpq_1
+   Chip area for module '\fft256_stream': 2735859.520800
+     of which used for sequential elements: 1626330.182400 (59.44%)
+== 16-bit tw_s1
+ROM address matches generated FFT at all 256 phases
+   Chip area for module '\tw_s1': 88772.619600
+slow_1p08V_125C arrival_ns=8.02 setup_slack_ns=1.76
+typ_1p20V_25C arrival_ns=5.20 setup_slack_ns=4.67
+fast_1p32V_m40C arrival_ns=3.48 setup_slack_ns=6.44
+== 16-bit tw_s3
+ROM address matches generated FFT at all 256 phases
+   Chip area for module '\tw_s3': 94144.491000
+slow_1p08V_125C arrival_ns=8.27 setup_slack_ns=1.51
+typ_1p20V_25C arrival_ns=5.35 setup_slack_ns=4.52
+fast_1p32V_m40C arrival_ns=3.57 setup_slack_ns=6.35
+== 16-bit tw_s5
+ROM address matches generated FFT at all 256 phases
+   Chip area for module '\tw_s5': 90668.062800
+slow_1p08V_125C arrival_ns=9.09 setup_slack_ns=0.71
+typ_1p20V_25C arrival_ns=5.89 setup_slack_ns=3.99
+fast_1p32V_m40C arrival_ns=3.93 setup_slack_ns=5.99
+== 20-bit tw_s1
+ROM address matches generated FFT at all 256 phases
+   Chip area for module '\tw_s1': 104311.216800
+slow_1p08V_125C arrival_ns=8.65 setup_slack_ns=1.13
+typ_1p20V_25C arrival_ns=5.59 setup_slack_ns=4.28
+fast_1p32V_m40C arrival_ns=3.71 setup_slack_ns=6.21
+== 20-bit tw_s3
+ROM address matches generated FFT at all 256 phases
+   Chip area for module '\tw_s3': 109731.812400
+slow_1p08V_125C arrival_ns=9.28 setup_slack_ns=0.51
+typ_1p20V_25C arrival_ns=6.00 setup_slack_ns=3.88
+fast_1p32V_m40C arrival_ns=4.00 setup_slack_ns=5.92
+== 20-bit tw_s5
+ROM address matches generated FFT at all 256 phases
+   Chip area for module '\tw_s5': 104837.355000
+slow_1p08V_125C arrival_ns=9.77 setup_slack_ns=0.02
+typ_1p20V_25C arrival_ns=6.32 setup_slack_ns=3.56
+fast_1p32V_m40C arrival_ns=4.21 setup_slack_ns=5.71
+== SRAM macros: LEF size (um) and Liberty clk->out / setup table ranges (ns)
+256x32 SIZE 416.64 BY 118.78 
+256x32 slow_1p08V_125C rising_edge=5.016..5.435 setup_rising=-1.268..0.974
+256x32 typ_1p20V_25C rising_edge=2.989..3.250 setup_rising=-0.819..0.689
+256x32 fast_1p32V_m55C rising_edge=1.841..2.002 setup_rising=-0.538..0.505
+256x48 SIZE 596.48 BY 118.78 
+256x48 slow_1p08V_125C rising_edge=5.148..5.568 setup_rising=-1.268..0.974
+256x48 typ_1p20V_25C rising_edge=3.063..3.324 setup_rising=-0.819..0.689
+256x48 fast_1p32V_m55C rising_edge=1.886..2.046 setup_rising=-0.538..0.505
+
+== default (16-bit) replays after parameterizing the shared fixture
+fir_chain.py without --params: every line from 'Pinned FFT' to the conformance verdict
+is identical to ../DR-0001-evidence/results-20261231.txt (diff), exit status 1.
+sram_reorder_tb.sv without -DQ4: PASS

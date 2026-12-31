@@ -1,10 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """Frame-scheduled direct-form FIR reference for DR-0001."""
 
+from operator import index
+
 import numpy as np
 
 TAPS = 32
-SCALE = 1 << 15
+COEFF_FRAC_BITS = 15
+SCALE = 1 << COEFF_FRAC_BITS
 
 
 def coefficient_sets():
@@ -24,14 +27,24 @@ def convolve(samples, taps, start, stop):
                             for column in segment.T])
 
 
-def fixed(samples, taps, start=0, stop=None):
-    """Compute exact signed products, round once to even, then saturate."""
+def fixed(samples, taps, start=0, stop=None, frac=0):
+    """Compute exact signed products, round once to even, then saturate.
+
+    The result has 16 integer bits and retains 0 to 15 fraction bits from
+    the Q1.15 coefficients. Keeping all 15 requires only saturation.
+    """
+    frac = index(frac)
+    if not 0 <= frac <= COEFF_FRAC_BITS:
+        raise ValueError(f"frac must be between 0 and {COEFF_FRAC_BITS}")
     if stop is None:
         stop = len(samples)
     accum = convolve(np.asarray(samples, dtype=np.int64), taps, start, stop)
-    rounded, remainder = np.divmod(accum, SCALE)
-    round_up = (remainder > SCALE // 2) | ((remainder == SCALE // 2) & (rounded % 2 == 1))
-    return np.clip(rounded + round_up, -SCALE, SCALE - 1)
+    step = SCALE >> frac
+    rounded, remainder = np.divmod(accum, step)
+    twice_remainder = 2 * remainder
+    round_up = (twice_remainder > step) | ((twice_remainder == step) & (rounded % 2 == 1))
+    limit = SCALE << frac
+    return np.clip(rounded + round_up, -limit, limit - 1)
 
 
 def ideal(samples, taps):
