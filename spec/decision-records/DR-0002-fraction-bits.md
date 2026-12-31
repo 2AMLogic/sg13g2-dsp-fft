@@ -70,9 +70,12 @@ uv run --no-project --with numpy==2.6.0 python \
 spec/decision-records/DR-0002-evidence/cost.sh UPSTREAM WORK2
 ```
 
-DR-0001's fixture, model and reorder bench now take the width as an option.
-Without it they behave as before: the 16-bit replay prints the same figures
-and still fails on its six misses.
+The standalone FIR model can retain 0 to 15 fraction bits from the Q1.15
+coefficients. The chain replay accepts equal FFT input and output widths
+from 16 to 29 bits (0 to 13 fraction bits). Its directed rounding test needs
+a tap worth one quarter of an output LSB, which requires two coefficient
+fraction bits beyond the output precision. The default 16-bit replay
+reproduces the six misses in DR-0001.
 
 ## Choice of width
 
@@ -106,9 +109,9 @@ saturation grow by four bits per rail, and were not timed.
 **The 100 MHz proposal is at serious risk.** The stage 5 path has 0.02 ns
 left before wires, clock skew and the 0.20 ns setup uncertainty, so as built
 it is not expected to close at slow. The clock row is proposed, not ratified,
-and this record does not change it. Closing it will need another pipeline
-stage in the multiplier (an upstream generator change, with its latency), a
-placement that proves otherwise, or a lower clock by a later record.
+and this record does not change it. With one bit of growth per stage, the
+options are to demonstrate closure after placement, add a multiplier pipeline
+stage (which changes latency), or lower the clock in a later record.
 
 **Interface.** Consumers see 40 bits of I/Q in place of 32. A consumer that
 rounds back to 16 bits gets the old resolution, and with it output that does
@@ -120,6 +123,12 @@ wider.
 
 ## Alternatives
 
+- **Delay FFT stage growth.** At the same Q16.4 interface and latency,
+  `stage_widths=20,20,20,20,21,22,23,24` passed all 32 binding cases and
+  the bit-exact controls. The isolated stage 5 slow-corner slack was +0.71 ns
+  and all-flop FFT area was 2.658 mm². Adopting this schedule would require
+  revisiting the operator-selected growth rule and verifying integrated
+  timing. [PR review experiment](https://github.com/2AMLogic/sg13g2-dsp-fft/pull/9#issuecomment-8267127167)
 - **Widen only the FFT.** Leaves FIR set B at 38.95 dB, because the loss is
   already in its input.
 - **Block floating point.** A per-frame exponent could keep 16-bit output

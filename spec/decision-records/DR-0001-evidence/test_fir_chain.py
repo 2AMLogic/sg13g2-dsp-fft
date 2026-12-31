@@ -2,10 +2,11 @@
 import io
 import unittest
 from contextlib import redirect_stdout
+from types import SimpleNamespace
 
 import fir_model
 import numpy as np
-from fir_chain import N, report_sqnr, score
+from fir_chain import N, fraction_bits, report_sqnr, score
 
 
 def run_report(results):
@@ -42,7 +43,34 @@ class ImpulseConformanceTest(unittest.TestCase):
         self.assertIn("46.67 dB (frame 54): FAIL", report)
         self.assertIn("4 of 4 binding cases missed", report)
 
+
 class FractionBitsTest(unittest.TestCase):
+    def test_retaining_all_coefficient_bits_preserves_odd_codes_and_saturates(self):
+        taps = np.zeros(32, dtype=np.int64)
+        taps[0] = 1
+        samples = np.array([[1, -1], [-3, 3]])
+        np.testing.assert_array_equal(fir_model.fixed(samples, taps, frac=15), samples)
+        taps[:] = -32768
+        extremes = np.tile([-32768, 32767], (32, 1))
+        np.testing.assert_array_equal(fir_model.fixed(extremes, taps, frac=15)[-1],
+                                      [(1 << 30) - 1, -(1 << 30)])
+
+    def test_model_rejects_unsupported_precision(self):
+        taps, _ = fir_model.coefficient_sets()
+        for frac in (-1, 16):
+            with self.subTest(frac=frac), self.assertRaisesRegex(ValueError, "frac"):
+                fir_model.fixed([[1, -1]], taps, frac=frac)
+
+    def test_replay_widths_allow_quarter_lsb_control(self):
+        for width in (16, 29):
+            params = SimpleNamespace(input_width=width, output_width=width)
+            self.assertEqual(fraction_bits(params), width - 16)
+        for input_width, output_width in ((15, 15), (30, 30), (31, 31), (32, 32), (20, 19)):
+            params = SimpleNamespace(input_width=input_width, output_width=output_width)
+            with self.subTest(params=params):
+                with self.assertRaisesRegex(ValueError, "equal and between 16 and 29"):
+                    fraction_bits(params)
+
     def test_ties_to_even_and_saturation_at_four_fraction_bits(self):
         taps = np.zeros(32, dtype=np.int64)
         taps[0] = 1024  # gain 2^-5: odd samples tie at 4 fraction bits

@@ -2,9 +2,9 @@
 """Replay DR-0001 FIR, streaming and SQNR evidence against the pinned FFT.
 
 Usage: uv run --no-project --with numpy==2.6.0 python fir_chain.py UPSTREAM WORK_DIR
-[--params FILE]. The default is DR-0001's 16-bit pinned configuration. A file
-with wider, equal input and output widths (DR-0002) carries the extra bits as
-fraction bits from the FIR output to the FFT output.
+[--params FILE]. The default is DR-0001's 16-bit pinned configuration. The
+replay accepts equal input and output widths from 16 to 29 bits. Each extra
+bit carries one fraction bit from the FIR output to the FFT output.
 Requires Python, NumPy, Git and Icarus Verilog. Uses generated pipeline=4 RTL.
 The completed replay exits 1 if any binding SQNR minimum misses the floor.
 """
@@ -68,12 +68,19 @@ def complex_samples(columns):
     return columns[..., 0] + 1j * columns[..., 1]
 
 
-def fraction_bits(model):
-    return model.p.input_width - 16
+def fraction_bits(params):
+    # The directed rounding test needs a tap worth 1/4 of an output LSB.
+    max_width = 16 + fir_model.COEFF_FRAC_BITS - 2
+    if params.input_width != params.output_width or not 16 <= params.input_width <= max_width:
+        raise ValueError(
+            f"input_width and output_width must be equal and between 16 and {max_width} "
+            f"(got {params.input_width} and {params.output_width})"
+        )
+    return params.input_width - 16
 
 
 def fir_fixed(model, samples, taps, start=0, stop=None):
-    return fir_model.fixed(samples, taps, start, stop, frac=fraction_bits(model))
+    return fir_model.fixed(samples, taps, start, stop, frac=fraction_bits(model.p))
 
 
 def stream_wrapper(upstream, work, width):
@@ -138,7 +145,7 @@ def control_vectors(trace, model, a, b):
     # Commit the cleared shadow bank on sample zero. Both the cleared active
     # bank and the subsequent whole-bank update must give zero outputs.
     zeros = np.zeros(32, dtype=np.int64)
-    frac = fraction_bits(model)
+    frac = fraction_bits(model.p)
     half = zeros.copy()
     # Gains of 1/2 and 1/4 of an output LSB, so odd samples make rounding ties.
     half[0], half[-1] = 16384 >> frac, 8192 >> frac
@@ -189,7 +196,7 @@ def drain(trace, model, samples, taps):
 def numerical_vectors(trace, model, frames, taps):
     trace.cycle(reset=1)
     samples = iq(frames).reshape(-1, 2)
-    scale = 2 ** fraction_bits(model)
+    scale = 2 ** fraction_bits(model.p)
     if taps is None:
         filtered = samples * scale
         fir_reference = None
@@ -264,12 +271,13 @@ def main():
     from sim import fixedpoint_model as fm
     from sim import vectors
 
-    work.mkdir(parents=True, exist_ok=True)
     params_path = args.params.resolve() if args.params else upstream / PARAMS
-    params = fm.load_params(params_path)
-    frac = params.input_width - 16
-    if frac < 0 or params.output_width != params.input_width:
-        parser.error("input_width and output_width must be equal and at least 16")
+    try:
+        params = fm.load_params(params_path)
+        frac = fraction_bits(params)
+    except ValueError as error:
+        parser.error(str(error))
+    work.mkdir(parents=True, exist_ok=True)
     rtl = work / "generated"
     subprocess.run([sys.executable, "-m", "rtl.gen", str(params_path), str(rtl)], cwd=upstream,
                    check=True, stdout=subprocess.DEVNULL)
