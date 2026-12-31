@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Replay DR-0001 FIR, streaming and SQNR evidence against the pinned FFT.
 
-Usage: uv run --no-project --with numpy python fir_chain.py UPSTREAM WORK_DIR
+Usage: uv run --no-project --with numpy==2.6.0 python fir_chain.py UPSTREAM WORK_DIR
 Requires Python, NumPy, Git and Icarus Verilog. Uses generated pipeline=4 RTL.
+The completed replay exits 1 if any binding SQNR minimum misses the floor.
 """
 
 import argparse
@@ -11,14 +12,14 @@ import subprocess
 import sys
 from pathlib import Path
 
-import numpy as np
-
 import fir_model
+import numpy as np
 from sqnr import FRAMES, N, suites
 
 UPSTREAM_HEAD = "8f494934badf32b5900df83c4e80617b8ca66405"
 PARAMS = "rtl/params/fft256.pipeline4.params"
 SIGNAL_LATENCY = 532
+SQNR_FLOOR_DB = 60
 HERE = Path(__file__).resolve().parent
 
 
@@ -189,9 +190,29 @@ def score(reference, actual):
     return float(db.min()), int(db.argmin())
 
 
+def report_sqnr(results):
+    print(f"\nSQNR minimum over {FRAMES} frames per suite (zero-based worst frame)")
+    binding_cases = misses = 0
+    for suite, configuration, min_db, frame in results:
+        if configuration == "chain B":
+            verdict = "report only"
+        else:
+            binding_cases += 1
+            if min_db >= SQNR_FLOOR_DB:
+                verdict = "PASS"
+            else:
+                verdict = "FAIL"
+                misses += 1
+        print(f"{suite:12s} {configuration:9s} {min_db:6.2f} dB (frame {frame}): {verdict}")
+    verdict = "FAIL" if misses else "PASS"
+    print(f"SQNR conformance: {verdict} ({misses} of {binding_cases} binding cases missed {SQNR_FLOOR_DB} dB)")
+    return 1 if misses else 0
+
+
 def simulate(work, *flags, fails_with=None):
     args = ["vvp", "-n", "fir_chain.vvp", "+stimulus=stimulus.txt", "+expected=expected.txt", *flags]
-    result = subprocess.run(args, cwd=work, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    result = subprocess.run(args, cwd=work, check=False, text=True,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if fails_with is not None:
         if result.returncode != 1 or fails_with not in result.stdout:
             raise RuntimeError(f"{flags} did not fail with {fails_with!r}:\n{result.stdout}")
@@ -211,7 +232,8 @@ def main():
     if head != UPSTREAM_HEAD:
         parser.error(f"expected upstream {UPSTREAM_HEAD}, got {head}")
     sys.path.append(str(upstream))
-    from sim import fixedpoint_model as fm, vectors
+    from sim import fixedpoint_model as fm
+    from sim import vectors
 
     work.mkdir(parents=True, exist_ok=True)
     rtl = work / "generated"
@@ -232,12 +254,11 @@ def main():
         simulate(work, f"+{mode}", fails_with="FIR data mismatch")
         print(f"Streaming mutation {mode}: rejected", flush=True)
 
-    print(f"\nSQNR minimum dB over {FRAMES} frames per set (zero-based worst frame)", flush=True)
+    results = []
     for name, frames in suites(vectors):
         frames = np.asarray(frames)
         if frames.shape != (FRAMES, N):
             raise RuntimeError(f"{name} has shape {frames.shape}, expected {(FRAMES, N)}")
-        impulse = name.startswith("impulse")
         for bank, taps in (("FFT", None), ("A", a), ("B", b)):
             with (work / "stimulus.txt").open("w") as stimuli:
                 bins, fir_score, fft_score = numerical_vectors(
@@ -246,20 +267,16 @@ def main():
             np.savetxt(work / "expected.txt", bins, fmt="%d")
             flags = ("+bypass",) if taps is None else ()
             bench = simulate(work, *flags)
-            scores = []
+            print(f"{name:12s} {bank:3s} bit-exact: {bench}", flush=True)
             if taps is not None:
-                scores.append(("FIR", *score(*fir_score), not impulse))
-            scores.append(("FFT" if taps is None else "chain", *score(*fft_score),
-                           not impulse and bank != "B"))
-            report = ", ".join(f"{kind}={db:.2f} ({frame})" for kind, db, frame, _ in scores)
-            print(f"{name:12s} {bank:3s} {report}; {bench}", flush=True)
-            for kind, min_db, frame, binding in scores:
-                if binding and min_db < 60:
-                    raise RuntimeError(f"{name}/{bank} {kind} fails the 60 dB floor at frame {frame}")
+                results.append((name, f"FIR {bank}", *score(*fir_score)))
+            configuration = "FFT alone" if taps is None else f"chain {bank}"
+            results.append((name, configuration, *score(*fft_score)))
             if bank == "A":
                 simulate(work, *flags, "+corrupt_output", fails_with="FFT data mismatch")
                 print(f"{name:12s} corrupted chain output: rejected", flush=True)
+    return report_sqnr(results)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

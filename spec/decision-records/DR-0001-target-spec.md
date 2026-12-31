@@ -45,6 +45,12 @@ PYTHONDONTWRITEBYTECODE=1 uv run --no-project --with numpy==2.6.0 python \
   spec/decision-records/DR-0001-evidence/fir_chain.py /path/to/sky130-dsp-fft /path/to/scratch
 ```
 
+The replay reports all eight suites, with separate results for bit-exact
+comparisons and SQNR. A completed replay exits 0 if every binding minimum
+reaches 60 dB and 1 if any misses. Chain B is report-only. The
+[2026-12-31 replay](DR-0001-evidence/results-20261231.txt) supersedes the
+earlier SQNR verdict and records the six binding impulse misses.
+
 The [first](DR-0001-evidence/results-20261230.txt) and
 [second](DR-0001-evidence/results-20261230-2.txt) records preserve the earlier experiments.
 The [SRAM timing controls](DR-0001-evidence/results-20261230-6.txt) extend
