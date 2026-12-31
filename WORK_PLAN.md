@@ -7,12 +7,12 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-30T17:11:24Z (snapshot; compare against live labels)_
+_Generated: 2026-12-31T17:18:37Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-_None._
+- **#5**: spec: propose first target specification (DR-0001) *(held: champion ratification hold)*
 
 ## Very Important
 
@@ -48,13 +48,13 @@ Issues currently being built (`loom:building`).
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#5**: spec: propose first target specification (DR-0001)
+_None._
 
 ## Approved (Awaiting Merge)
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides), and PRs marked `*(draft: not queued)*` are drafts the Champion queue skips.
 
-_None._
+- **#5**: spec: propose first target specification (DR-0001) — closes #1 *(held: champion ratification hold)*
 
 ## Proposed
 
@@ -62,6 +62,7 @@ Issues carrying `loom:curated`.
 
 - **#1**: Take the draft target spec through EE and market review *(curated)*
 - **#3**: Establish SG13G2 PDN place-and-route flow and close post-route STA, DRC, LVS, and supply ERC *(curated)* *(held)*
+- **#7**: Repair impulse SQNR: FFT, FIR set B and chain set A miss the ratified 60 dB floor *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
@@ -75,15 +76,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 0 |
+| Operator merge-risk holds | 1 |
 | Very important | 0 |
 | Important | 1 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 0 |
-| PRs awaiting review | 1 |
-| Approved PRs awaiting merge | 0 |
-| Curated | 2 |
+| PRs awaiting review | 0 |
+| Approved PRs awaiting merge | 1 |
+| Curated | 3 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
