@@ -1,6 +1,6 @@
 # DR-0002: Four fraction bits to meet the impulse SQNR floor
 
-Status: proposed
+Status: RATIFIED
 
 The merge of this PR ratifies this record only after the independent EE and
 market keys approve its current head.
