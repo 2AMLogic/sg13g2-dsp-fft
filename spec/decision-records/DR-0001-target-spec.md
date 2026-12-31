@@ -4,7 +4,8 @@ Status: RATIFIED
 
 The merge of this PR ratifies this decision record only after the independent
 EE and market keys approve its current head.
-The clock and impulse SQNR rows remain proposed. AREA is deferred.
+The clock row remains proposed. AREA is deferred. The SQNR row, including the
+impulse suites, is ratified as a requirement with its impulse misses recorded.
 
 Date: 2026-12-30. Issue: #1. Covers: [`../target-spec.md`](../target-spec.md).
 It changes spec rows, so it needs the EE review and the market review.
@@ -16,8 +17,9 @@ It changes spec rows, so it needs the EE review and the market review.
    qualified SRAM cycle time at all three signoff corners.
 2. Storage baseline: **PDK SRAM for the FFT reorder buffer, flip-flops
    everywhere else.**
-3. **Impulse** samples must be bit-exact. The proposed 60 dB floor
-   remains open with failures on FFT alone, FIR set B and chain set A.
+3. **Impulse** suites stay in the 60 dB SQNR row, and their output must be
+   bit-exact. FFT alone, FIR set B and chain set A miss the floor; the misses
+   are disclosed in the row and the repair is [#7](https://github.com/2AMLogic/sg13g2-dsp-fft/issues/7).
 4. **AREA** is deferred to the first placed layout's area report.
 5. FIR details the draft left open: before the FFT, real coefficients, Q1.15,
    saturating output, and a shadow coefficient bank committed at an input frame
@@ -292,7 +294,7 @@ No set overflowed. The multi-tone and impulse sets were defined for this record.
 
 - **Level dependence.** Uniform random at 0.25 FS gives 59.28 dB and at 0.1 FS
   51.65 dB. The 60 dB floor applies to the listed suites at their specified
-  amplitudes. For example, `tone90` reaches 29,490 codes per FFT input
+  amplitudes; the impulse suites miss it (below). For example, `tone90` reaches 29,490 codes per FFT input
   component and measures 72.75 dB FFT SQNR, even though the general
   no-overflow guarantee covers up to 23,166 codes.
 - **Impulse.** The output is scaled by 1/256, so an impulse becomes a flat
@@ -310,21 +312,26 @@ No set overflowed. The multi-tone and impulse sets were defined for this record.
   It would need overflow detection in the pinned arithmetic and alignment
   with the output frame. Programmable FIR gain still determines whether
   its output stays within the FFT's worst-case input guarantee.
-- **Option for the open impulse row.** Widening the FFT alone to 20 output
+- **Option for the impulse repair.** Widening the FFT alone to 20 output
   bits gives 65.65 / 70.70 dB. With 18 bits it gives 54.94 / 60.10 dB.
-  Widening changes the v1 interface and the pinned 16-bit output codes.
-  Keep the draft impulse floor proposed and record the failure with the
-  current interface. A later decision needs to resolve the performance and
-  interface tradeoff before the impulse SQNR row can be ratified.
+  These widths were run by `sqnr.py` on upstream's `fft256.params`
+  (`pipeline=1`), not the pinned `pipeline=4` file. Widening changes the v1
+  interface and the pinned 16-bit output codes, and does not by itself address
+  the FIR set B miss at the 16-bit FIR output.
+- **Ruling on the impulse misses (operator, 2026-12-31, on PR #5).** A limit is
+  not relaxed to absorb a miss. The impulse suites stay in the ratified SQNR
+  row at 60 dB, as in the draft, the misses are recorded there, and the repair
+  is tracked in [#7](https://github.com/2AMLogic/sg13g2-dsp-fft/issues/7). This replaces the earlier
+  proposal in this PR to hold the impulse floor as a separate proposed row.
 
 The FIR run applies set A (near unity) and set B (low-pass). Every named
 100-frame suite compares the behavioral FIR and pinned FFT RTL against the
 integer model, including impulse. The benchmark scores the bit-exact results
 against double precision after undoing the 1/256 FFT scale. The FIR and
 chain retain history between frames within a suite. The weakest binding
-chain result is **61.41 dB** on `multitone50` with set A. Every binding
-FFT, FIR and chain SQNR case met 60 dB. Each suite rejected a corrupted
-chain output. The set A chain gave 41.96 / 46.67 dB on the two impulse
+chain result outside the impulse suites is **61.41 dB** on `multitone50` with
+set A. Every binding tone, noise and multi-tone SQNR case met 60 dB. Each
+suite rejected a corrupted chain output. The set A chain gave 41.96 / 46.67 dB on the two impulse
 suites. Set B's FIR minima were 38.95 / 43.09 dB. In both set B impulse
 suites, frame 6 starts the short leading part of the low-pass response at
 sample 252 and leaves most of its energy in the next frame. The minima and
@@ -375,4 +382,4 @@ the routed block and LVS and ERC for its SRAM macros remain open.
 - Final-GDS DRC, power-aware LVS/ERC, SRAM supply connectivity and placed PDN.
 - RTL, synthesized and routed chain equivalence, with both SRAM macros and the
   required netlist mutation and post-route simulation.
-- Resolution of the proposed 60 dB impulse SQNR floor.
+- Repair of the recorded 60 dB impulse SQNR misses ([#7](https://github.com/2AMLogic/sg13g2-dsp-fft/issues/7)).

@@ -5,7 +5,8 @@ Status: RATIFIED
 The merge of this PR ratifies this specification only after the independent EE
 and market keys approve its current head, as [`CLAUDE.md`](../CLAUDE.md)
 requires. Ratification covers every binding row below, with AREA deferred.
-The 100 MHz clock and the impulse SQNR requirement remain proposed.
+The 100 MHz clock remains proposed. The SQNR row is ratified as a requirement
+and is **not met** on the impulse suites; see the misses recorded in that row.
 See [DR-0001](decision-records/DR-0001-target-spec.md) for the rationale and
 evidence.
 
@@ -34,7 +35,7 @@ FIR RTL, FIR model or integrated FFT + FIR reference.
 | FIR | 32 taps, one new sample per clock, placed **before** the FFT. Arbitrary (not necessarily symmetric) real coefficients, one set applied to I and to Q |
 | FIR coefficients | 32 × signed 16-bit, Q1.15, runtime-programmable over a register bus. A new set takes effect whole, at an input frame boundary. See "Coefficient update" |
 | FIR output | Full-precision accumulation (37 signed bits suffice for 32 products), then one convergent rounding by 2⁻¹⁵ and saturation to signed 16-bit |
-| Numerical accuracy | SQNR ≥ 60 dB minimum per frame for the named tone, noise and multi-tone suites at their specified 0.5–0.9 FS amplitudes. SQNR falls at lower levels. Impulse output must match the fixed-point model |
+| Numerical accuracy | SQNR ≥ 60 dB minimum per frame for the named tone, multi-tone, noise and impulse suites at their specified 0.5–0.9 FS amplitudes. SQNR falls at lower levels. Impulse output must also match the fixed-point model. **Recorded misses (simulation, `impulse50` / `impulse90`):** FFT alone 41.99 / 46.69 dB, FIR set B 38.95 / 43.09 dB, chain set A 41.96 / 46.67 dB. The limit is not relaxed; repair is tracked in [#7](https://github.com/2AMLogic/sg13g2-dsp-fft/issues/7) |
 | Library and supply | Target operating envelope for qualification: `sg13g2_stdcell`, 1.2 V ± 10 % (1.08 to 1.32 V), −40 to 125 °C. See [Timing](#timing) for the open SRAM qualification |
 | Delay-line storage | FFT reorder buffer: two `RM_IHPSG13_1P_256x32_c2_bm_bist` PDK SRAM macros, one per bank, read synchronously in place of the FFT output register. FFT feedback delay lines, FIR delay line and both coefficient banks: flip-flops |
 | Physical signoff | Final-GDS DRC, power-aware LVS/ERC, placed PDN and synthesized and post-route equivalence, as defined below. Closure open |
@@ -44,7 +45,6 @@ FIR RTL, FIR model or integrated FFT + FIR reference.
 | Row | Status | Closure evidence |
 |---|---|---|
 | Signoff clock | **100 MHz (10.0 ns) proposed**, or 100 Msample/s complex at one sample per clock | Extracted setup, hold, pulse-width and electrical checks, plus qualified SRAM cycle time at all three corners. Requires qualified −40 °C SRAM data timing and output transitions. See [Timing](#timing) |
-| Impulse SQNR | **60 dB minimum proposed** | Simulation misses on FFT alone, FIR set B and chain set A. A change to the interface, scaling or requirement needs a decision record and both reviews |
 | AREA | **Deferred**, no bound | The first placed layout reports the core footprint and the cell and macro areas |
 
 ## Stretch goals (not binding, no pass/fail)
@@ -116,14 +116,17 @@ The floor applies at these amplitudes only; SQNR falls with input level.
 | tone | `tone50`, `tone90` | upstream [`sim/vectors.py`](https://github.com/2AMLogic/sky130-dsp-fft/blob/8f494934badf32b5900df83c4e80617b8ca66405/sim/vectors.py): one tone at bin 32.3, 0.5 / 0.9 FS | **binds** |
 | noise | `random50`, `random70` | upstream: uniform random I/Q, 0.5 / 0.7 FS | **binds** |
 | multi-tone | `multitone50`, `multitone90` | four equal tones at bins 11.3, 47.7, −30.2, −101.6, peak sum 0.5 / 0.9 FS, random phases (generator: [`sqnr.py`](decision-records/DR-0001-evidence/sqnr.py)) | **binds** |
-| impulse | `impulse50`, `impulse90` | one nonzero complex sample per frame, magnitude 0.5 / 0.9 FS, random phase and position (same file) | **proposed**; output must match the fixed-point model bit for bit |
+| impulse | `impulse50`, `impulse90` | one nonzero complex sample per frame, magnitude 0.5 / 0.9 FS, random phase and position (same file) | **binds** (missed, see below); output must also match the fixed-point model bit for bit |
 
-The pinned FFT reaches 41.99 / 46.69 dB on the two impulse sets. The
-implementation misses the draft's floor with the fixed 1/256 scale and
-16-bit output. DR-0001 records the miss and the wider-output experiment.
+The pinned FFT reaches 41.99 / 46.69 dB on the two impulse sets, so it misses
+the floor with the fixed 1/256 scale and 16-bit output. FIR set B and chain set
+A miss it too, as listed in the row above. These are open failures of a
+ratified requirement, tracked in [#7](https://github.com/2AMLogic/sg13g2-dsp-fft/issues/7). DR-0001
+records the misses and the wider-output experiment. A change to the interface,
+scaling or requirement needs a decision record and both reviews.
 
-**Configurations subject to the floor.** These apply to the binding suites
-and to the proposed impulse floor.
+**Configurations subject to the floor.** These apply to all four suite
+families.
 
 - FFT alone.
 - FIR alone with coefficient set A (near-identity:
