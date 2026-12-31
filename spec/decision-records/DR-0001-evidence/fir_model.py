@@ -24,14 +24,19 @@ def convolve(samples, taps, start, stop):
                             for column in segment.T])
 
 
-def fixed(samples, taps, start=0, stop=None):
-    """Compute exact signed products, round once to even, then saturate."""
+def fixed(samples, taps, start=0, stop=None, frac=0):
+    """Compute exact signed products, round once to even, then saturate.
+
+    The result has `frac` fraction bits (DR-0002) on top of 16 integer bits.
+    """
     if stop is None:
         stop = len(samples)
     accum = convolve(np.asarray(samples, dtype=np.int64), taps, start, stop)
-    rounded, remainder = np.divmod(accum, SCALE)
-    round_up = (remainder > SCALE // 2) | ((remainder == SCALE // 2) & (rounded % 2 == 1))
-    return np.clip(rounded + round_up, -SCALE, SCALE - 1)
+    step = SCALE >> frac
+    rounded, remainder = np.divmod(accum, step)
+    round_up = (remainder > step // 2) | ((remainder == step // 2) & (rounded % 2 == 1))
+    limit = SCALE << frac
+    return np.clip(rounded + round_up, -limit, limit - 1)
 
 
 def ideal(samples, taps):

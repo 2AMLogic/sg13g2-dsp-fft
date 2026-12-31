@@ -2,6 +2,9 @@
 """Replay DR-0001 FIR, streaming and SQNR evidence against the pinned FFT.
 
 Usage: uv run --no-project --with numpy==2.6.0 python fir_chain.py UPSTREAM WORK_DIR
+[--params FILE]. The default is DR-0001's 16-bit pinned configuration. A file
+with wider, equal input and output widths (DR-0002) carries the extra bits as
+fraction bits from the FIR output to the FFT output.
 Requires Python, NumPy, Git and Icarus Verilog. Uses generated pipeline=4 RTL.
 The completed replay exits 1 if any binding SQNR minimum misses the floor.
 """
@@ -65,6 +68,27 @@ def complex_samples(columns):
     return columns[..., 0] + 1j * columns[..., 1]
 
 
+def fraction_bits(model):
+    return model.p.input_width - 16
+
+
+def fir_fixed(model, samples, taps, start=0, stop=None):
+    return fir_model.fixed(samples, taps, start, stop, frac=fraction_bits(model))
+
+
+def stream_wrapper(upstream, work, width):
+    """The upstream wrapper, with only its four data port widths changed."""
+    source = upstream / "rtl/wrapper/fft256_stream.sv"
+    if width == 16:
+        return source
+    text = source.read_text()
+    if text.count("[15:0]") != 4:
+        raise RuntimeError("expected four 16-bit data ports in the upstream wrapper")
+    widened = work / source.name
+    widened.write_text(text.replace("[15:0]", f"[{width - 1}:0]"))
+    return widened
+
+
 def fft_bins(model, samples):
     frames = samples.reshape(-1, N, 2)
     result = model.run(frames[..., 0], frames[..., 1])
@@ -89,7 +113,7 @@ def control_vectors(trace, model, a, b):
     for i, taps in enumerate(schedule):
         start = i * N
         stop = min(start + N, len(samples))
-        filtered.append(fir_model.fixed(samples, taps, start, stop))
+        filtered.append(fir_fixed(model, samples, taps, start, stop))
     trace.frame(samples[:N], filtered[0], rng=rng, commands={0: ((0, 0, 0), 1)})
     commands = change_bank(b, 70) | {
         200: ((2, 0, 0), 0), 201: ((1, 0, 0), 1), 202: ((2, 0, 0), 1),
@@ -114,8 +138,10 @@ def control_vectors(trace, model, a, b):
     # Commit the cleared shadow bank on sample zero. Both the cleared active
     # bank and the subsequent whole-bank update must give zero outputs.
     zeros = np.zeros(32, dtype=np.int64)
+    frac = fraction_bits(model)
     half = zeros.copy()
-    half[0], half[-1] = 16384, 8192
+    # Gains of 1/2 and 1/4 of an output LSB, so odd samples make rounding ties.
+    half[0], half[-1] = 16384 >> frac, 8192 >> frac
     full = np.full(32, -32768, dtype=np.int64)
     samples = np.concatenate((prng.integers(-500, 501, (2 * N, 2)),
                               np.tile([[1, -1], [3, -3]], (N // 2, 1)),
@@ -123,7 +149,7 @@ def control_vectors(trace, model, a, b):
     samples[2*N-31:2*N] = 0
     filtered = []
     for i, taps in enumerate((zeros, zeros, half, full)):
-        filtered.append(fir_model.fixed(samples, taps, i * N, (i + 1) * N))
+        filtered.append(fir_fixed(model, samples, taps, i * N, (i + 1) * N))
     trace.frame(samples[:N], filtered[0], commands={0: ((2, 0, 0), 0), 1: ((0, 0, 0), 1)})
     trace.frame(samples[N:2*N], filtered[1], commands=change_bank(half, 64) | {
         0: ((0, 0, 0), 1), 1: ((0, 0, 0), 0), 200: ((2, 0, 0), 0),
@@ -134,8 +160,9 @@ def control_vectors(trace, model, a, b):
     trace.frame(samples[3*N:], filtered[3], commands={0: ((0, 0, 0), 1)})
     np.testing.assert_array_equal(filtered[2][:4], [[0, 0], [2, -2], [0, 0], [2, -2]])
     np.testing.assert_array_equal(filtered[2][31:35], [[2, -2], [1, -1], [2, -2], [1, -1]])
-    np.testing.assert_array_equal(filtered[3][-1], [32767, -32768])
-    drain(trace, samples, full)
+    limit = 1 << (15 + frac)
+    np.testing.assert_array_equal(filtered[3][-1], [limit - 1, -limit])
+    drain(trace, model, samples, full)
     yield fft_bins(model, np.concatenate(filtered)).reshape(-1, 2)
 
     # Seed nonzero delay history without producing an FFT bin. After reset,
@@ -146,37 +173,38 @@ def control_vectors(trace, model, a, b):
     trace.cycle(reset=1)
     trace.load(half)
     samples = prng.integers(-500, 501, (N, 2))
-    filtered = fir_model.fixed(samples, half)
+    filtered = fir_fixed(model, samples, half)
     trace.frame(samples, filtered)
-    drain(trace, samples, half)
+    drain(trace, model, samples, half)
     yield fft_bins(model, filtered).reshape(-1, 2)
 
 
-def drain(trace, samples, taps):
+def drain(trace, model, samples, taps):
     """The lock-step FFT needs more accepted samples to emit its last bins."""
     padding = np.zeros((SIGNAL_LATENCY, 2), dtype=np.int64)
     extended = np.concatenate((samples, padding))
-    trace.frame(padding, fir_model.fixed(extended, taps, len(samples)))
+    trace.frame(padding, fir_fixed(model, extended, taps, len(samples)))
 
 
 def numerical_vectors(trace, model, frames, taps):
     trace.cycle(reset=1)
     samples = iq(frames).reshape(-1, 2)
+    scale = 2 ** fraction_bits(model)
     if taps is None:
-        filtered = samples
+        filtered = samples * scale
         fir_reference = None
         fft_reference = frames
     else:
         trace.load(taps)
-        filtered = fir_model.fixed(samples, taps)
+        filtered = fir_fixed(model, samples, taps)
         fir_reference = complex_samples(fir_model.ideal(samples, taps)).reshape(-1, N)
         fft_reference = fir_reference
     trace.frame(samples, filtered)
-    drain(trace, samples, taps if taps is not None else np.zeros(32, dtype=np.int64))
+    drain(trace, model, samples, taps if taps is not None else np.zeros(32, dtype=np.int64))
     bins = fft_bins(model, filtered)
-    fir_candidate = complex_samples(filtered).reshape(-1, N) if taps is not None else None
+    fir_candidate = complex_samples(filtered).reshape(-1, N) / scale if taps is not None else None
     return bins.reshape(-1, 2), (fir_reference, fir_candidate), (
-        np.fft.fft(fft_reference), complex_samples(bins) * N,
+        np.fft.fft(fft_reference), complex_samples(bins) * N / scale,
     )
 
 
@@ -226,6 +254,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("upstream", type=Path)
     parser.add_argument("work_dir", type=Path)
+    parser.add_argument("--params", type=Path, help=f"FFT parameter file (default: upstream {PARAMS})")
     args = parser.parse_args()
     upstream, work = args.upstream.resolve(), args.work_dir.resolve()
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=upstream, text=True).strip()
@@ -236,16 +265,23 @@ def main():
     from sim import vectors
 
     work.mkdir(parents=True, exist_ok=True)
+    params_path = args.params.resolve() if args.params else upstream / PARAMS
+    params = fm.load_params(params_path)
+    frac = params.input_width - 16
+    if frac < 0 or params.output_width != params.input_width:
+        parser.error("input_width and output_width must be equal and at least 16")
     rtl = work / "generated"
-    subprocess.run([sys.executable, "-m", "rtl.gen", PARAMS, str(rtl)], cwd=upstream,
+    subprocess.run([sys.executable, "-m", "rtl.gen", str(params_path), str(rtl)], cwd=upstream,
                    check=True, stdout=subprocess.DEVNULL)
     subprocess.run(["iverilog", "-g2012", "-s", "fir_chain_tb", "-o", "fir_chain.vvp",
-                    str(HERE / "fir_chain_tb.sv"), str(upstream / "rtl/wrapper/fft256_stream.sv"),
+                    f"-Pfir_chain_tb.FRAC={frac}",
+                    str(HERE / "fir_chain_tb.sv"), str(stream_wrapper(upstream, work, params.input_width)),
                     *map(str, sorted(rtl.glob("*.v")))], cwd=work, check=True)
 
     a, b = fir_model.coefficient_sets()
-    params = fm.load_params(upstream / PARAMS)
     print(f"Pinned FFT {head}, pipeline={params.pipeline}; NumPy {np.__version__}", flush=True)
+    if args.params:
+        print(f"Params {args.params.name} sha256={params.sha256}, fraction bits={frac}", flush=True)
     with (work / "stimulus.txt").open("w") as stimuli, (work / "expected.txt").open("w") as expected:
         for bins in control_vectors(Stimulus(stimuli), fm.FixedPointFFT(params), a, b):
             np.savetxt(expected, bins, fmt="%d")

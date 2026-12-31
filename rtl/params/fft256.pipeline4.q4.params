@@ -1,0 +1,16 @@
+# DR-0002: upstream rtl/params/fft256.pipeline4.params (sky130-dsp-fft 8f494934)
+# with four fraction bits carried through the data path. input_width,
+# output_width and every stage_widths entry are 4 wider. Nothing else differs,
+# so the net scale stays 1/256. Input to the pinned upstream generator.
+size=256
+architecture=r22sdf
+direction=forward
+input_width=20
+output_width=20
+stage_widths=21,22,23,24,25,26,27,28
+twiddle_width=16
+complex_mult=3mult
+rounding=convergent
+output_order=natural
+pipeline=4
+stall=1

@@ -3,6 +3,7 @@ import io
 import unittest
 from contextlib import redirect_stdout
 
+import fir_model
 import numpy as np
 from fir_chain import N, report_sqnr, score
 
@@ -40,6 +41,18 @@ class ImpulseConformanceTest(unittest.TestCase):
         self.assertIn("-3.01 dB (frame 1): FAIL", report)
         self.assertIn("46.67 dB (frame 54): FAIL", report)
         self.assertIn("4 of 4 binding cases missed", report)
+
+class FractionBitsTest(unittest.TestCase):
+    def test_ties_to_even_and_saturation_at_four_fraction_bits(self):
+        taps = np.zeros(32, dtype=np.int64)
+        taps[0] = 1024  # gain 2^-5: odd samples tie at 4 fraction bits
+        samples = np.array([[1, -1], [3, -3], [5, -5]])
+        np.testing.assert_array_equal(fir_model.fixed(samples, taps, frac=4),
+                                      [[0, 0], [2, -2], [2, -2]])
+        taps[:] = -32768
+        extremes = np.tile([-32768, 32767], (32, 1))
+        np.testing.assert_array_equal(fir_model.fixed(extremes, taps, frac=4)[-1],
+                                      [(1 << 19) - 1, -(1 << 19)])
 
 
 if __name__ == "__main__":
