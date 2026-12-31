@@ -1,0 +1,94 @@
+# DR-0001 SQNR conformance replay, 2026-12-31 UTC
+# The 60 dB floor now includes impulse for FFT alone, FIR A, FIR B and chain A.
+# This supersedes the binding-case verdict in results-20261230-5.txt.
+# Replay with fir_chain.py as documented in DR-0001, Python 3.12.3 and Icarus Verilog 13.0.
+
+Pinned FFT 8f494934badf32b5900df83c4e80617b8ca66405, pipeline=4; NumPy 2.6.0
+Streaming and coefficient controls: PASS: 4240 FIR samples, 2613 FFT bins, 320 input gaps, 365 output stalls
+Streaming mutation early: rejected
+Streaming mutation clear_history: rejected
+random50     FFT bit-exact: PASS: 0 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+random50     A   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+random50     corrupted chain output: rejected
+random50     B   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+random70     FFT bit-exact: PASS: 0 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+random70     A   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+random70     corrupted chain output: rejected
+random70     B   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+tone50       FFT bit-exact: PASS: 0 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+tone50       A   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+tone50       corrupted chain output: rejected
+tone50       B   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+tone90       FFT bit-exact: PASS: 0 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+tone90       A   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+tone90       corrupted chain output: rejected
+tone90       B   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+multitone50  FFT bit-exact: PASS: 0 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+multitone50  A   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+multitone50  corrupted chain output: rejected
+multitone50  B   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+multitone90  FFT bit-exact: PASS: 0 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+multitone90  A   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+multitone90  corrupted chain output: rejected
+multitone90  B   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+impulse50    FFT bit-exact: PASS: 0 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+impulse50    A   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+impulse50    corrupted chain output: rejected
+impulse50    B   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+impulse90    FFT bit-exact: PASS: 0 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+impulse90    A   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+impulse90    corrupted chain output: rejected
+impulse90    B   bit-exact: PASS: 26132 FIR samples, 25600 FFT bins, 0 input gaps, 0 output stalls
+
+SQNR minimum over 100 frames per suite (zero-based worst frame)
+random50     FFT alone  65.65 dB (frame 76): PASS
+random50     FIR A      90.31 dB (frame 0): PASS
+random50     chain A    65.62 dB (frame 76): PASS
+random50     FIR B      86.26 dB (frame 13): PASS
+random50     chain B    62.17 dB (frame 2): report only
+random70     FFT alone  68.60 dB (frame 55): PASS
+random70     FIR A      91.92 dB (frame 66): PASS
+random70     chain A    68.47 dB (frame 55): PASS
+random70     FIR B      89.06 dB (frame 84): PASS
+random70     chain B    64.84 dB (frame 12): report only
+tone50       FFT alone  67.60 dB (frame 28): PASS
+tone50       FIR A      90.31 dB (frame 0): PASS
+tone50       chain A    67.55 dB (frame 28): PASS
+tone50       FIR B      91.71 dB (frame 61): PASS
+tone50       chain B    67.62 dB (frame 82): report only
+tone90       FFT alone  72.75 dB (frame 14): PASS
+tone90       FIR A      97.48 dB (frame 2): PASS
+tone90       chain A    72.68 dB (frame 18): PASS
+tone90       FIR B      73.38 dB (frame 61): PASS
+tone90       chain B    69.93 dB (frame 61): report only
+multitone50  FFT alone  61.43 dB (frame 20): PASS
+multitone50  FIR A      90.31 dB (frame 0): PASS
+multitone50  chain A    61.41 dB (frame 20): PASS
+multitone50  FIR B      84.39 dB (frame 82): PASS
+multitone50  chain B    60.07 dB (frame 0): report only
+multitone90  FFT alone  66.70 dB (frame 36): PASS
+multitone90  FIR A      91.53 dB (frame 3): PASS
+multitone90  chain A    66.69 dB (frame 36): PASS
+multitone90  FIR B      89.56 dB (frame 53): PASS
+multitone90  chain B    65.24 dB (frame 0): report only
+impulse50    FFT alone  41.99 dB (frame 54): FAIL
+impulse50    FIR A      90.31 dB (frame 0): PASS
+impulse50    chain A    41.96 dB (frame 54): FAIL
+impulse50    FIR B      38.95 dB (frame 6): FAIL
+impulse50    chain B     0.00 dB (frame 6): report only
+impulse90    FFT alone  46.69 dB (frame 54): FAIL
+impulse90    FIR A      94.45 dB (frame 9): PASS
+impulse90    chain A    46.67 dB (frame 54): FAIL
+impulse90    FIR B      43.09 dB (frame 6): FAIL
+impulse90    chain B     1.41 dB (frame 6): report only
+SQNR conformance: FAIL (6 of 32 binding cases missed 60 dB)
+
+Process exit status 1
+
+# Negative control on a scratch copy of the replay
+# Just before scoring FIR A on impulse50, shift its candidate by one sample
+# within each frame with np.roll(candidate, 1, axis=-1). This creates one
+# additional SQNR miss. All bit-exact checks pass with the original stimuli.
+impulse50    FIR A      -3.01 dB (frame 75): FAIL
+SQNR conformance: FAIL (7 of 32 binding cases missed 60 dB)
+Process exit status 1
