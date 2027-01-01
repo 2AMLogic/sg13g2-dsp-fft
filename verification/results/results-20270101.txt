@@ -1,0 +1,95 @@
+# Production RTL verification record, 2027-01-01 UTC. Simulation only, zero delay.
+# Full standard output of the command in ../README.md (exit status 0), run on
+# repository commit 7fb6286 with a fresh upstream clone and downloaded SRAM models.
+
+command: python verification/run.py UPSTREAM WORK
+repository: 7fb6286
+upstream: 8f494934badf32b5900df83c4e80617b8ca66405
+IHP PDK: e73adb4045731ddec21634146d536380057f6a26
+tools: Icarus Verilog version 13.0 (stable) (v13_0); cocotb 2.0.1; NumPy 2.6.0; Python 3.12.3
+params sha256: 9fe4fae88fab327b2f14f2b8d4c331c7690e210cb22eb6b967c7998375518ea9
+fft_reorder_sram.sv sha256: 8dd5cad2a0b40a22bcab905d2c257c0028d348f949632459a2a4ea34b75d7a49
+fir32.sv sha256: feceeddf928c03a02ace3e5d19546ec2163dc7f12dcfe5cfc3f37ea66b850102
+dsp_chain.sv sha256: 5ed095eeedf50fb5a818de83b906f0eb87533a497e7c26410de9323e8d3ebceb
+control wrong upstream revision: rejected
+controls: 4228 FIR samples, 2607 FFT bins, 1212 input gaps, 761 output stalls, 20 bank swaps stalled, 995 pending readbacks
+mutation early_switch: rejected (6985.00ns WARNING  cocotb.Test controls.controls      FIR data mismatch at input 511: [-104101, 82994] != [-57)
+mutation clear_history: rejected (6995.00ns WARNING  cocotb.Test controls.controls      FIR data mismatch at input 512: [84, -110] != [-59637, 7)
+mutation bank_select: rejected (7315.00ns WARNING  cocotb.Test controls.controls      FFT data mismatch at output 0: ['XXXXXXXXXXXXXXXXXXXX', )
+random50_FFT: bit-exact: 25600 input samples, 25600 bins, latency 532 clocks, 1 sample/clock
+random50_A: bit-exact: 25600 input samples, 25600 bins, latency 538 clocks, 1 sample/clock
+random50_B: bit-exact: 25600 input samples, 25600 bins, latency 538 clocks, 1 sample/clock
+random50_corrupt: corrupted coefficient h0: rejected (435.00ns WARNING  cocotb.Test suite.suite            FIR data mismatch at input 0: [6192, -251729] != [6192, -)
+random70_FFT: bit-exact: 25600 input samples, 25600 bins, latency 532 clocks, 1 sample/clock
+random70_A: bit-exact: 25600 input samples, 25600 bins, latency 538 clocks, 1 sample/clock
+random70_B: bit-exact: 25600 input samples, 25600 bins, latency 538 clocks, 1 sample/clock
+random70_corrupt: corrupted coefficient h0: rejected (435.00ns WARNING  cocotb.Test suite.suite            FIR data mismatch at input 0: [-272607, -254256] != [-272)
+tone50_FFT: bit-exact: 25600 input samples, 25600 bins, latency 532 clocks, 1 sample/clock
+tone50_A: bit-exact: 25600 input samples, 25600 bins, latency 538 clocks, 1 sample/clock
+tone50_B: bit-exact: 25600 input samples, 25600 bins, latency 538 clocks, 1 sample/clock
+tone50_corrupt: corrupted coefficient h0: rejected (435.00ns WARNING  cocotb.Test suite.suite            FIR data mismatch at input 0: [-261392, -19455] != [-2614)
+tone90_FFT: bit-exact: 25600 input samples, 25600 bins, latency 532 clocks, 1 sample/clock
+tone90_A: bit-exact: 25600 input samples, 25600 bins, latency 538 clocks, 1 sample/clock
+tone90_B: bit-exact: 25600 input samples, 25600 bins, latency 538 clocks, 1 sample/clock
+tone90_corrupt: corrupted coefficient h0: rejected (435.00ns WARNING  cocotb.Test suite.suite            FIR data mismatch at input 0: [-470515, -35006] != [-4705)
+multitone50_FFT: bit-exact: 25600 input samples, 25600 bins, latency 532 clocks, 1 sample/clock
+multitone50_A: bit-exact: 25600 input samples, 25600 bins, latency 538 clocks, 1 sample/clock
+multitone50_B: bit-exact: 25600 input samples, 25600 bins, latency 538 clocks, 1 sample/clock
+multitone50_corrupt: corrupted coefficient h0: rejected (435.00ns WARNING  cocotb.Test suite.suite            FIR data mismatch at input 0: [18335, -57133] != [18335, )
+multitone90_FFT: bit-exact: 25600 input samples, 25600 bins, latency 532 clocks, 1 sample/clock
+multitone90_A: bit-exact: 25600 input samples, 25600 bins, latency 538 clocks, 1 sample/clock
+multitone90_B: bit-exact: 25600 input samples, 25600 bins, latency 538 clocks, 1 sample/clock
+multitone90_corrupt: corrupted coefficient h0: rejected (435.00ns WARNING  cocotb.Test suite.suite            FIR data mismatch at input 0: [32990, -102826] != [32991,)
+impulse50_FFT: bit-exact: 25600 input samples, 25600 bins, latency 532 clocks, 1 sample/clock
+impulse50_A: bit-exact: 25600 input samples, 25600 bins, latency 538 clocks, 1 sample/clock
+impulse50_B: bit-exact: 25600 input samples, 25600 bins, latency 538 clocks, 1 sample/clock
+impulse50_corrupt: corrupted coefficient h0: rejected (2555.00ns WARNING  cocotb.Test suite.suite            FIR data mismatch at input 212: [251313, -74475] != [251)
+impulse90_FFT: bit-exact: 25600 input samples, 25600 bins, latency 532 clocks, 1 sample/clock
+impulse90_A: bit-exact: 25600 input samples, 25600 bins, latency 538 clocks, 1 sample/clock
+impulse90_B: bit-exact: 25600 input samples, 25600 bins, latency 538 clocks, 1 sample/clock
+impulse90_corrupt: corrupted coefficient h0: rejected (2555.00ns WARNING  cocotb.Test suite.suite            FIR data mismatch at input 212: [452372, -134040] != [45)
+
+SQNR minimum over 100 frames per suite (zero-based worst frame)
+random50     FFT alone  86.70 dB (frame 49): PASS
+random50     FIR A     113.80 dB (frame 17): PASS
+random50     chain A    86.70 dB (frame 25): PASS
+random50     FIR B     110.09 dB (frame 25): PASS
+random50     chain B    84.48 dB (frame 25): report only
+random70     FFT alone  88.00 dB (frame 98): PASS
+random70     FIR A     116.62 dB (frame 79): PASS
+random70     chain A    87.88 dB (frame 20): PASS
+random70     FIR B     113.20 dB (frame 12): PASS
+random70     chain B    86.49 dB (frame 79): report only
+tone50       FFT alone  89.63 dB (frame 29): PASS
+tone50       FIR A     116.33 dB (frame 33): PASS
+tone50       chain A    89.51 dB (frame 21): PASS
+tone50       FIR B     115.70 dB (frame 31): PASS
+tone50       chain B    89.34 dB (frame 93): report only
+tone90       FFT alone  92.23 dB (frame 81): PASS
+tone90       FIR A     121.16 dB (frame 41): PASS
+tone90       chain A    92.05 dB (frame 65): PASS
+tone90       FIR B      73.48 dB (frame 61): PASS
+tone90       chain B    73.43 dB (frame 61): report only
+multitone50  FFT alone  84.46 dB (frame 22): PASS
+multitone50  FIR A     109.80 dB (frame 27): PASS
+multitone50  chain A    84.40 dB (frame 53): PASS
+multitone50  FIR B     108.43 dB (frame 28): PASS
+multitone50  chain B    83.42 dB (frame 0): report only
+multitone90  FFT alone  87.73 dB (frame 74): PASS
+multitone90  FIR A     114.85 dB (frame 12): PASS
+multitone90  chain A    87.78 dB (frame 63): PASS
+multitone90  FIR B     113.53 dB (frame 56): PASS
+multitone90  chain B    87.17 dB (frame 12): report only
+impulse50    FFT alone  65.65 dB (frame 36): PASS
+impulse50    FIR A     112.54 dB (frame 49): PASS
+impulse50    chain A    65.51 dB (frame 36): PASS
+impulse50    FIR B      63.05 dB (frame 6): PASS
+impulse50    chain B    19.14 dB (frame 6): report only
+impulse90    FFT alone  70.70 dB (frame 10): PASS
+impulse90    FIR A     117.61 dB (frame 22): PASS
+impulse90    chain A    70.07 dB (frame 10): PASS
+impulse90    FIR B      66.58 dB (frame 6): PASS
+impulse90    chain B    24.86 dB (frame 6): report only
+SQNR conformance: PASS (0 of 32 binding cases missed 60 dB)
+production RTL verification: PASS
+Process exit status 0
