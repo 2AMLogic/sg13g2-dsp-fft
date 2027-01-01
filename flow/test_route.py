@@ -1,9 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 """Controls for the SRAM supply audit and the route gates that must fail. Needs no EDA tool or PDK."""
 
+import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import route
 import sram_power
@@ -33,6 +36,8 @@ END SPECIALNETS
 """
 FAR = "Metal4 1200 + SHAPE STRIPE ( 0 0 ) ( 0 1000 )"
 SUPPLIES = {"POWER": "VDD", "GROUND": "VSS"}
+LAYOUT_GATES = {"final_gds_has_both_sram_layouts", "sram_supply_figures_reached", "sram_supply_open_control_fails"}
+STA_GATES = {f"sta.{cells}" for cells in route.CORNERS}
 
 
 def vertical(end, start=150000):
@@ -102,11 +107,61 @@ class RouteGates(unittest.TestCase):
             self.assertTrue(route.sta_ok(0, log, cells))
 
     def test_checks_after_klt_start_failed(self):
-        late = {"final_gds_has_both_sram_layouts", "sram_supply_figures_reached",
-                "sram_supply_open_control_fails", "spef_written", *(f"sta.{cells}" for cells in route.CORNERS)}
+        late = LAYOUT_GATES | STA_GATES | {"spef_written"}
         checks = route.gates({}, "route")
         self.assertEqual({name: checks.get(name) for name in late}, dict.fromkeys(late, False))
         self.assertFalse(late & set(route.gates({}, "floorplan")))
+
+
+class Runner(unittest.TestCase):
+    """main() with klt and OpenROAD stubbed and a klt response in which every gate passes."""
+
+    def failed_gates(self, sta):
+        """Failed gates of a run whose klt writes no DEF or GDS. sta None means no routed database either."""
+        response = json.loads((route.FLOW / "results/20270101-route/harness/par-response.json").read_text())
+        response["power"]["macro_pg_pins"].update(status="measured", untouched=[])
+
+        def tool(cmd, stdout=None, cwd=None, **_):
+            code, script = 0, Path(cmd[-1])
+            if cmd[0] == "klt":
+                json.dump(response, stdout)
+                (cwd / "par").mkdir()
+                if sta:
+                    (cwd / f"par/{route.TOP}_route.odb").touch()
+            elif script.name == "rows.tcl":
+                (cwd / "placed.def").write_text("ROW r\n")
+            else:
+                code, text = sta
+                stdout.write(text.format(cells=script.stem))
+                if not code:
+                    (cwd / f"par/{route.TOP}.rcx.spef").write_text("*SPEF\n")
+            return subprocess.CompletedProcess(cmd, code)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            source, work = Path(tmp, "in.v"), Path(tmp, "work")
+            source.touch()
+            with (mock.patch.object(route, "check_klt", return_value="pin"), mock.patch.object(route, "stage_views"),
+                  mock.patch.object(subprocess, "check_output", return_value="stub"),
+                  mock.patch.object(subprocess, "run", tool),
+                  mock.patch("sys.argv", ["route.py", str(work), "--netlist", str(source)]),
+                  self.assertRaises(SystemExit) as stop):
+                route.main()
+            self.assertIn("failed gates", str(stop.exception))
+            gates = json.loads((work / "evidence/summary.json").read_text())["gates"]
+        return {name for name, ok in gates.items() if not ok}
+
+    def test_missing_files_fail(self):
+        self.assertEqual(self.failed_gates(None), LAYOUT_GATES | STA_GATES | {"spef_written"})
+
+    def test_failed_session_fails(self):
+        self.assertEqual(self.failed_gates((1, "error\n")), LAYOUT_GATES | STA_GATES | {"spef_written"})
+
+    def test_failed_section_fails(self):
+        log = "SECTION ERROR area: stub\nTiming reports complete for {cells}\n"
+        self.assertEqual(self.failed_gates((0, log)), LAYOUT_GATES | STA_GATES)
+
+    def test_complete_sessions_pass(self):
+        self.assertEqual(self.failed_gates((0, "Timing reports complete for {cells}\n")), LAYOUT_GATES)
 
 
 if __name__ == "__main__":

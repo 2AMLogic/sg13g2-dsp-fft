@@ -175,6 +175,59 @@ The run identified these unchecked items, which apply to the full route too:
   extracted parasitics exclude fill.
 - The router reported no skipped LEF rule.
 
+## Recheck with the corrected audit and gates
+
+Review of the runs above found two faults in the checks, both fixed in commit
+`222ad7cedc00879646b0bec62b18ffe585bc6f0b`:
+
+- `sram_power.py` extended every supply wire by half its width along its
+  length, so a 1.2 µm strap ending up to 0.6 µm short of a pin counted as
+  touching it.
+- `route.py` recorded the exit codes of the timing sessions without gating
+  them, and dropped the SRAM layout, supply and timing checks when their
+  input file was missing.
+
+**No recorded result changes.** The harness was routed again at that commit
+with the same command, in 433 s ([summary](harness-recheck/summary.json)).
+
+| Item | Compared with the harness record above |
+|---|---|
+| Gates | 20 of 22 pass. The 18 earlier gates are unchanged and the four new ones, `spef_written` and one `sta` gate per corner, pass. |
+| Failed gates | the same two, both `power.macro_pg_pins` |
+| Supply audit and its open control | byte-identical |
+| Routed DEF and as-built Verilog | same SHA-256 |
+| Three timing logs | byte-identical |
+| Final GDS and SPEF | different SHA-256, see below |
+
+The floorplan stage on the mapped netlist was also run again. It passed its
+eight gates and wrote the same floorplan DEF, and the corrected audit and its
+open control gave the recorded files byte for byte.
+
+The finished harness route was then replayed through the runner with a stub in
+place of `klt place-and-route`. The stub returned the recorded response with
+`power.macro_pg_pins` edited to read as measured, so that no other failure
+could hide the new gates ([results](harness-recheck/replays.json)). **The
+edited response is a test input, not a measurement.**
+
+| Replay | Runner exit | Failed gates |
+|---|---:|---|
+| `ok`: real timing sessions | 0 | none |
+| `sta-exit`: every session exits 1 | 1 | `spef_written` and the three `sta` gates |
+| `sta-section`: every log has a `SECTION ERROR` | 1 | the three `sta` gates |
+| `no-files`: no routed DEF, GDS or database | 1 | those four, the SRAM layout gate and both supply gates |
+
+`python3 flow/test_route.py` repeats these cases without EDA tools, and the
+short-strap cases for the audit.
+
+### Hashes of the final GDS and SPEF
+
+The SHA-256 of a final GDS or SPEF identifies the file of one run and is not
+expected to reproduce, because both formats store the time of writing. Two
+extractions of the same routed database differed only in the SPEF `*DATE`
+line, and two merges of the same routed GDS only in the GDS date fields. Use
+these hashes to check that a retrieved file is the recorded one. The routed
+DEF and Verilog hashes did reproduce between harness runs.
+
 ## Full route on the batch fleet
 
 The mapped netlist was submitted as one `repo-script` job at
@@ -193,7 +246,12 @@ and no result is claimed.**
 The request of that commit is the one above without `portable_paths`, with
 `target_stage: "route"` and every thread. Its response therefore holds
 instance paths. Its `summary.json` predates the later reporting changes, so
-derive the gates from `par-response.json`. Collect it with
+derive the gates from `par-response.json`. That commit also has both faults
+described in the [recheck](#recheck-with-the-corrected-audit-and-gates). Do
+not use the supply audit in its summary: run the current `sram_power.py` on
+its routed DEF, with and without `--open`. Check each timing log for exit
+code 0, no `SECTION ERROR` and the final `Timing reports complete` line.
+Collect it with
 
 ```sh
 python3 ../2am/infra/aws/repo-script-submit.py \

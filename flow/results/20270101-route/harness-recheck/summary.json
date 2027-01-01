@@ -1,0 +1,235 @@
+{
+  "repository": "222ad7cedc00879646b0bec62b18ffe585bc6f0b",
+  "netlist_sha256": "83121c20804c55fe411ef5d526f81ba0b3ed50cc6c9758866771a8ea86c03374",
+  "netlist_is_recorded_mapping": false,
+  "pdk": "e73adb4045731ddec21634146d536380057f6a26",
+  "view_sha256": {
+    "ihp-sg13g2/libs.ref/sg13g2_stdcell/lef/sg13g2_tech.lef": "fb6f0aa5647efc822ad6551a11b57002a278d7d3f98ac20a12cb9f7a65e81d2d",
+    "ihp-sg13g2/libs.ref/sg13g2_stdcell/lef/sg13g2_stdcell.lef": "c9bbc02d0c2cba3b15cd89a208750d25de882f02a2927ae78ba6422109fb01d0",
+    "ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p08V_125C.lib": "1ac6a0301184b3a8aa1a4a01910967f624c8e869517777f529985f11f04588c3",
+    "ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib": "7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396",
+    "ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_fast_1p32V_m40C.lib": "f191a3132d0f2f59ca2721884cdb1d8360c8fbf3e0012056af62583dd69ae701",
+    "ihp-sg13g2/libs.ref/sg13g2_stdcell/gds/sg13g2_stdcell.gds": "ab9f2802c78935d4463093c24860f9d3f244057a839179fb19fc0243a18cf3f4",
+    "ihp-sg13g2/libs.ref/sg13g2_sram/lef/RM_IHPSG13_1P_256x48_c2_bm_bist.lef": "5d6da80c6cb9266cdc2810695899a068f93bdfcd819f7cb4bef5320ed0eb2598",
+    "ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_256x48_c2_bm_bist_slow_1p08V_125C.lib": "357710ff1d4cb5d0f84264a7d07d3473ee584441cab363314cf70529912028e4",
+    "ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_256x48_c2_bm_bist_typ_1p20V_25C.lib": "59039d282bd8120b718877303c6dd4db6e37dd3199f647349862f04269b7a5cc",
+    "ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_256x48_c2_bm_bist_fast_1p32V_m55C.lib": "c6d26a426c327bef1675813060235052302f7dd714af1ea5e6578d8208e2de4c",
+    "ihp-sg13g2/libs.ref/sg13g2_sram/gds/RM_IHPSG13_1P_256x48_c2_bm_bist.gds": "2b99aab0f9c140959455b56e9a5da2f639f8525286f2b82cf1ab597f27e6213b",
+    "ihp-sg13g2/libs.tech/librelane/openrcx/IHP_rcx_patterns.rules": "ffda02d57a6ecb39b02268be9511d89ef072911f17bd2dcd095f3f3cbeb5a905",
+    "ihp-sg13g2/libs.tech/klayout/tech/sg13g2.map": "7a359ddacd8f4517b5986e6cc46c436ba2232aaf6951f7d0f2849c920f338207",
+    "ihp-sg13g2/libs.tech/klayout/tech/sg13g2.lyt": "a366de210602b93ffa1e48fd83abfd8b8247c63af545f08180387f53fc09fe1b"
+  },
+  "klt_git_commit": "0a912b9a152e0dcf5902f8574f8946d224d39102",
+  "openroad": "26Q3-1510-g6cb3f2b704",
+  "target_stage": "route",
+  "rows_def_sha256": "ad4e442dc4ca677b54f971b0237c519bb7e562e221c005358317c94026cdabd8",
+  "request_sha256": "fbd3b78eb0deb566b2f7c55224b7ad3b8c156e6929fa47a7a152fc1d866ffe66",
+  "klt_exit_code": 0,
+  "gates": {
+    "status_ok": true,
+    "stage_reached": true,
+    "power.pdn": true,
+    "power.global_connect": true,
+    "power.tapless": true,
+    "power.tapcell_master_null": true,
+    "power.unconnected_supplies_zero": true,
+    "power.crossed_supplies_zero": true,
+    "route_drc_violation_count_zero": true,
+    "unrouted_net_count_zero": true,
+    "pin_connectivity_open_nets_empty": true,
+    "power.placed.status_complete": true,
+    "power.placed.fillers_positive": true,
+    "power.macro_pg_pins.status_measured": false,
+    "power.macro_pg_pins.untouched_empty": false,
+    "final_gds_has_both_sram_layouts": true,
+    "sram_supply_figures_reached": true,
+    "sram_supply_open_control_fails": true,
+    "spef_written": true,
+    "sta.slow_1p08V_125C": true,
+    "sta.typ_1p20V_25C": true,
+    "sta.fast_1p32V_m40C": true
+  },
+  "route": {
+    "status": "ok",
+    "stage_reached": "route",
+    "route_drc_violation_count": 0,
+    "antenna_violation_count": 0,
+    "die_area_um2": 7236560.0,
+    "core_area_um2": 7121800.0,
+    "utilization_pct": 2.0662,
+    "wirelength_um": 147033,
+    "warnings": [
+      "macro P/G pin (issue #11122): whether wiring touches the macro supply pins was not measured: the LEF reader resolved no pin geometry for instance u_fft/u_core/u_ro/g_bank[0].u_ram"
+    ],
+    "error": null,
+    "completeness": {
+      "signal_net_count": 273,
+      "unrouted_net_count": 0,
+      "abutted_net_count": 0,
+      "partially_routed_net_count": null
+    },
+    "detailed_route": {
+      "first_iteration_drc_violation_count": 490,
+      "iteration_count": 5,
+      "drc_violations_per_iteration": [
+        490,
+        96,
+        97,
+        9,
+        0
+      ],
+      "converged": true
+    }
+  },
+  "skipped_checks": {
+    "lef_rule_coverage": {
+      "scope": "lef_rule_skips",
+      "schema_version": 1,
+      "known": true,
+      "checked": [
+        "lef_rule_skip_scan:[\"cts\"]",
+        "lef_rule_skip_scan:[\"floorplan\"]",
+        "lef_rule_skip_scan:[\"place\"]",
+        "lef_rule_skip_scan:[\"route\"]"
+      ],
+      "skipped": [],
+      "inapplicable": [],
+      "unknown": [],
+      "nothing_checked": false,
+      "nothing_checked_reasons": [],
+      "skipped_rules": []
+    },
+    "coverage": {
+      "metal_density_fill": {
+        "status": "unsupported",
+        "inserted": false,
+        "reason": "no metal density fill is inserted at any stage; standard-cell gap fillers are not metal fill"
+      },
+      "density_compliance": {
+        "status": "unsupported",
+        "evaluated": false,
+        "reason": "metal density rules are not evaluated by place-and-route; a zero route_drc_violation_count does not imply density compliance"
+      }
+    },
+    "min_area_repair": {
+      "status": "skipped",
+      "reason": "the curated deck for PDK variant 'ihp-sg13g2' carries no plain minimum-area rule on any routed-net layer",
+      "patches": 0,
+      "repaired": 0,
+      "remaining": 0,
+      "rules": [],
+      "unrepaired": []
+    },
+    "macro_pg_pins": {
+      "status": "unmeasured",
+      "reason": "the LEF reader resolved no pin geometry for instance u_fft/u_core/u_ro/g_bank[0].u_ram",
+      "untouched": null,
+      "stubs": []
+    },
+    "pin_connectivity": {
+      "status": "unchecked",
+      "reason": "No unambiguous stream conductor for intended terminals.",
+      "checked_net_count": 187,
+      "unresolved_net_count": 103
+    }
+  },
+  "parasitics_include_fill": false,
+  "elapsed_seconds": 433.47,
+  "sram_layout": {
+    "master": "RM_IHPSG13_1P_256x48_c2_bm_bist",
+    "top_cells": [
+      "dsp_chain"
+    ],
+    "instances": 2,
+    "descendant_cells": 137,
+    "empty_descendants": [
+      "RM_IHPSG13_1P_BITKIT_16x2_CORNER",
+      "RM_IHPSG13_1P_BITKIT_16x2_EDGE_TB",
+      "RM_IHPSG13_1P_BITKIT_16x2_LE_con_corner",
+      "RM_IHPSG13_1P_BITKIT_16x2_LE_con_edge_lr"
+    ],
+    "bbox_um": [
+      0.0,
+      -0.225,
+      596.48,
+      118.78
+    ],
+    "matches_pdk_hierarchy": true
+  },
+  "special_nets": {
+    "VDD": {
+      "pins": [
+        "VDD",
+        "VDD!",
+        "VDDARRAY!"
+      ],
+      "wires": {
+        "TopMetal2:STRIPE": 36,
+        "TopMetal1:STRIPE": 35,
+        "Metal5:STRIPE": 71,
+        "Metal4:STRIPE": 35,
+        "Metal1:FOLLOWPIN": 392
+      },
+      "vias": {
+        "Metal4": 2737,
+        "TopMetal1": 1260,
+        "Metal5": 2485,
+        "Metal3": 12067,
+        "Metal2": 12067,
+        "Metal1": 12067
+      }
+    },
+    "VSS": {
+      "pins": [
+        "VSS",
+        "VSS!"
+      ],
+      "wires": {
+        "TopMetal2:STRIPE": 36,
+        "TopMetal1:STRIPE": 36,
+        "Metal5:STRIPE": 71,
+        "Metal4:STRIPE": 36,
+        "Metal1:FOLLOWPIN": 395
+      },
+      "vias": {
+        "Metal4": 2908,
+        "TopMetal1": 1296,
+        "Metal5": 2556,
+        "Metal3": 12440,
+        "Metal2": 12440,
+        "Metal1": 12440
+      }
+    }
+  },
+  "sta_exit_code": {
+    "slow_1p08V_125C": 0,
+    "typ_1p20V_25C": 0,
+    "fast_1p32V_m40C": 0
+  },
+  "artifacts": {
+    "def_path": {
+      "file": "dsp_chain.def.gz",
+      "sha256": "1faa4a3aec9f288418789a7c0ce2980239a2c5930fda20a79b781ff323491986",
+      "gz_sha256": "89c0d58d2b1c82d194452ecb12a345df1215d150fcc784619d885a8878b6cd0f",
+      "bytes": 164823777
+    },
+    "verilog_path": {
+      "file": "dsp_chain.v.gz",
+      "sha256": "9dfee3406408ecc72537fc46a7a845b10f3a8693e9ec1c4fc65f8badf4e71630",
+      "gz_sha256": "774b829d561740224cba9830fb47e7f84c924aca7b52238afc42a43b0abb5692",
+      "bytes": 51678
+    },
+    "gds_path": {
+      "file": "dsp_chain.final.gds.gz",
+      "sha256": "d91dfb77ffad002307a6944fdb90b3610292be8369458372ff6f0c13d5f9c052",
+      "gz_sha256": "e7a51034c2ffd49ff8c2ccf92c4a9b7425f7e5285a1dafbeb00747908d82037b",
+      "bytes": 132743866
+    },
+    "spef_path": {
+      "file": "dsp_chain.rcx.spef.gz",
+      "sha256": "d5784d270450f7dad55a310b9b3964ede16c75cab077e3c22eab62caa1ac4883",
+      "gz_sha256": "3cce96e072eccc25599b0fe2076d2bcfb8b99046e4cdf6e74c3182e2e0984567",
+      "bytes": 46290442
+    }
+  }
+}
