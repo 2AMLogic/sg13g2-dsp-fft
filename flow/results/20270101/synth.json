@@ -1,0 +1,24 @@
+{
+  "sources": [
+    "elaborated.v"
+  ],
+  "hdl_toplevel": "dsp_chain",
+  "synthesis": {
+    "preserve_state": true
+  },
+  "pdk": {
+    "cell_library": "sg13g2_stdcell",
+    "corner": "slow_1p08V_125C"
+  },
+  "constraints": {
+    "clock_period_ns": 10
+  },
+  "macros": [
+    {
+      "lef": "pdk/ihp-sg13g2/libs.ref/sg13g2_sram/lef/RM_IHPSG13_1P_256x48_c2_bm_bist.lef",
+      "lib": {
+        "slow_1p08V_125C": "pdk/ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_256x48_c2_bm_bist_slow_1p08V_125C.lib"
+      }
+    }
+  ]
+}

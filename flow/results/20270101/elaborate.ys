@@ -1,0 +1,9 @@
+read_liberty -lib pdk/ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_256x48_c2_bm_bist_slow_1p08V_125C.lib
+read_verilog -sv rtl/fft_cmul.v rtl/fft_rnd.v rtl/fft_sdf_stage.v rtl/fft_twrom.v rtl/fft256.v rtl/fft256_stream.sv rtl/fft_reorder_sram.sv rtl/fir32.sv rtl/dsp_chain.sv
+hierarchy -check -top dsp_chain
+proc
+opt
+memory
+opt
+check -assert -noinit
+write_verilog -noattr elaborated.v
