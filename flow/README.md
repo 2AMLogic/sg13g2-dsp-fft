@@ -153,8 +153,12 @@ routing tracks. The mapped cells and both SRAM footprints fill 42.74% of
 the core, and placement targets a density of 0.5.
 
 OpenROAD's `cut_rows` removes the rows inside each keep-out before klt
-builds the grid, leaving 786 row segments. Without that step the Metal1
-rails would cross the SRAMs, whose LEF blocks all of Metal1.
+builds the grid, leaving 786 row segments and no Metal1 rail over an SRAM.
+klt does not cut rows on a library without a tapcell
+([klayout-tools#12517](https://github.com/2AMLogic/klayout-tools/issues/12517)).
+With `floorplan.method: "explicit"` the same grid keeps all 708 rows and 31
+Metal1 rails run through both SRAMs, whose LEF blocks all of Metal1. The
+record's `rows-control/` holds that run.
 
 | Layer | Direction | Width (µm) | Spacing (µm) | Pitch (µm) | Offset (µm) |
 |---|---|---:|---:|---:|---:|
@@ -254,7 +258,9 @@ period, so the cycle-time check has no qualified limit to compare against.
   compares each routed net with the metal in the final stream and reports
   `pin_connectivity.status: "unchecked"` with the unresolved terminals,
   because it finds no conductor for the SRAM pins. The same happens at klt
-  `d324d083` with the SRAM layout attached. `unrouted_net_count` counts
+  `d324d083` with the SRAM layout attached
+  ([klayout-tools#12518](https://github.com/2AMLogic/klayout-tools/issues/12518)).
+  `unrouted_net_count` counts
   nets without wiring in the routed database and includes those nets. LVS
   in #20 checks the connections.
 - **The SRAM layout is merged after klt.** With `macros[].gds` the pinned

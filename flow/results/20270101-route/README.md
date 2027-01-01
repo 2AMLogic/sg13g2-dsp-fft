@@ -98,6 +98,33 @@ figures and exits 1.
 This is geometry in the floorplan database. The routed DEF has to pass the
 same audit, and continuity to the supplies is the LVS and ERC check in #20.
 
+## Control: the same grid without the pre-cut rows
+
+The harness netlist of `flow/smoke_netlist.py` was floorplanned at the pinned
+klt with `floorplan.method: "explicit"` in place of the row DEF, on the same
+die and core with the same SRAM placement and straps
+([request](rows-control/par.json), [response](rows-control/par-response.json)).
+klt returned `status: "ok"`. OpenROAD wrote each floorplan database as DEF and
+[`rails.py`](rows-control/rails.py) counted its rows and Metal1 rails against
+the two SRAM footprints:
+
+```sh
+python3 flow/results/20270101-route/rows-control/rails.py floorplan.def \
+    690.24,2555.28,1286.72,2674.06 1394.88,2555.28,1991.36,2674.06
+```
+
+| Floorplan | Rows | Metal1 rails | Rails through an SRAM | Rails on an SRAM edge only |
+|---|---:|---:|---:|---:|
+| Explicit, rows not cut ([counts](rows-control/rails.json)) | 708 | 709 | 31 | 1 |
+| Row DEF of this flow ([counts](floorplan/rails.json)) | 786 | 787 | 0 | 0 |
+
+Each of the 31 rails is one segment across the core and crosses both SRAMs.
+klt `d9833701` of 2027-01-01 wrote the same bytes for the explicit floorplan
+(SHA-256 `47d493b367d8e2283e415363449a1f31cb446c4e895958393ccc8069c861b4e6`).
+klt does not cut rows on a library without a tapcell
+([klayout-tools#12517](https://github.com/2AMLogic/klayout-tools/issues/12517)),
+so this flow keeps the row DEF.
+
 ## Harness check of the route, merge, audit and timing steps
 
 The full route takes hours, so a 43-flop `dsp_chain` with both SRAM banks
@@ -140,7 +167,8 @@ The run identified these unchecked items, which apply to the full route too:
   geometry" for the SRAM instance. A route with klt `d324d083` gave the same
   result ([klayout-tools#11837](https://github.com/2AMLogic/klayout-tools/issues/11837)).
 - The pin audit is `unchecked`: it compared 187 nets and could not resolve
-  103 that end on an SRAM pin.
+  103 that end on an SRAM pin
+  ([klayout-tools#12518](https://github.com/2AMLogic/klayout-tools/issues/12518)).
 - Minimum-area repair is skipped: the curated deck has no plain
   minimum-area rule on a routed layer.
 - No density fill is inserted and density rules are not evaluated. The
