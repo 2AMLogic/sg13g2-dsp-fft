@@ -1,0 +1,987 @@
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 2 thread(s).
+Corner cells=slow_1p08V_125C sram=slow_1p08V_125C
+[INFO RCX-0431] Defined process_corner X with ext_model_index 0
+[INFO RCX-0029] Defined extraction corner X
+[WARNING RCX-0514] The ext_model_file option is deprecated. Use set_extraction_rules_file command instead.
+[INFO RCX-0435] Reading extraction model file pdk/ihp-sg13g2/libs.tech/librelane/openrcx/IHP_rcx_patterns.rules ...
+[INFO RCX-0436] RC segment generation dsp_chain (max_merge_res 50.0) ...
+[INFO RCX-0040] Final 2442 rc segments
+[INFO RCX-0439] Coupling Cap extraction dsp_chain ...
+[INFO RCX-0440] Coupling threshhold is 0.1000 fF, coupling capacitance less than 0.1000 fF will be grounded.
+[INFO RCX-0442] 8% of 3922 wires extracted
+[INFO RCX-0442] 15% of 3922 wires extracted
+[INFO RCX-0442] 23% of 3922 wires extracted
+[INFO RCX-0442] 60% of 3922 wires extracted
+[INFO RCX-0442] 67% of 3922 wires extracted
+[INFO RCX-0442] 79% of 3922 wires extracted
+[INFO RCX-0442] 94% of 3922 wires extracted
+[INFO RCX-0442] 100% of 3922 wires extracted
+[INFO RCX-0045] Extract 354 nets, 2719 rsegs, 2719 caps, 2214 ccs
+[INFO RCX-0443] 354 nets finished
+=== annotation ===
+Found 64 unannotated drivers.
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[16]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[17]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[18]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[19]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[20]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[21]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[22]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[23]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[24]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[25]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[26]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[27]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[28]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[29]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[30]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[31]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[32]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[33]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[34]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[35]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[36]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[37]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[38]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[39]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[40]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[41]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[42]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[43]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[44]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[45]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[46]
+ u_fft/u_core/u_ro/g_bank\[0\].u_ram/A_DOUT[47]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[16]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[17]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[18]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[19]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[20]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[21]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[22]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[23]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[24]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[25]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[26]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[27]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[28]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[29]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[30]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[31]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[32]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[33]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[34]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[35]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[36]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[37]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[38]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[39]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[40]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[41]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[42]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[43]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[44]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[45]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[46]
+ u_fft/u_core/u_ro/g_bank\[1\].u_ram/A_DOUT[47]
+Found 0 partially unannotated drivers.
+=== end annotation ===
+=== check_setup ===
+=== end check_setup ===
+=== units ===
+ time 1ns
+ capacitance 1pF
+ resistance 1kohm
+ voltage 1v
+ current 1uA
+ power 1pW
+ distance 1um
+=== end units ===
+=== worst_slack_max ===
+worst slack max 2.355140
+=== end worst_slack_max ===
+=== tns_max ===
+tns max 0.000000
+=== end tns_max ===
+=== path_max ===
+Startpoint: u_fft/u_core/u_ro/g_bank[0].u_ram
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: f_o6 (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     2    0.110482    0.050000    0.000000    0.000000 ^ clk (in)
+     1    0.058304    0.043860    0.136882    0.136882 ^ delaybuf_0_clk/X (sg13g2_buf_16)
+     1    0.039816    0.037077    0.118795    0.255678 ^ delaybuf_1_clk/X (sg13g2_buf_16)
+     1    0.030745    0.033693    0.106889    0.362567 ^ delaybuf_2_clk/X (sg13g2_buf_16)
+     2    0.065074    0.045192    0.113395    0.475962 ^ clkbuf_0_clk/X (sg13g2_buf_16)
+     1    0.041625    0.037597    0.113883    0.589845 ^ clkbuf_1_0__f_clk/X (sg13g2_buf_16)
+                      0.051345    0.006840    0.596685 ^ u_fft/u_core/u_ro/g_bank[0].u_ram/A_CLK (RM_IHPSG13_1P_256x48_c2_bm_bist)
+     1    0.012455    0.081553    5.313646    5.910330 ^ u_fft/u_core/u_ro/g_bank[0].u_ram/A_DOUT[6] (RM_IHPSG13_1P_256x48_c2_bm_bist)
+     1    0.044127    0.092045    0.186534    6.096865 ^ u_fft/u_core/u_ro/wire344/X (sg13g2_buf_4)
+     1    0.043819    0.091978    0.210422    6.307286 ^ u_fft/u_core/u_ro/wire343/X (sg13g2_buf_4)
+     1    0.141788    0.895824    0.710697    7.017984 ^ u_fft/u_core/u_ro/place219/X (sg13g2_buf_1)
+     1    0.017853    0.366148    0.559835    7.577818 ^ u_fft/u_core/u_ro/x6/X (sg13g2_xor2_1)
+                      0.366149    0.001268    7.579087 ^ f_o6/D (sg13g2_dfrbpq_2)
+                                              7.579087   data arrival time
+
+                                 10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock source latency
+     2    0.105836    0.050000    0.000000   10.000000 ^ clk (in)
+     1    0.015972    0.030096    0.140941   10.140942 ^ clkbuf_regs_0_clk/X (sg13g2_buf_16)
+     8    0.217367    0.104404    0.142024   10.282966 ^ clkbuf_0_clk_regs/X (sg13g2_buf_16)
+     5    0.057453    0.045417    0.171184   10.454150 ^ clkbuf_3_6_0_clk_regs/X (sg13g2_buf_16)
+                      0.046429    0.006893   10.461043 ^ f_o6/CLK (sg13g2_dfrbpq_2)
+                                 -0.200000   10.261043   clock uncertainty
+                                  0.000000   10.261043   clock reconvergence pessimism
+                                 -0.326816    9.934227   library setup time
+                                              9.934227   data required time
+---------------------------------------------------------------------------------------------
+                                              9.934227   data required time
+                                             -7.579087   data arrival time
+---------------------------------------------------------------------------------------------
+                                              2.355140   slack (MET)
+
+
+=== end path_max ===
+=== violators_max ===
+No paths found.
+
+=== end violators_max ===
+=== worst_slack_min ===
+worst slack min -0.404634
+=== end worst_slack_min ===
+=== tns_min ===
+tns min -3.425198
+=== end tns_min ===
+=== path_min ===
+Startpoint: f_i2 (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_fft/u_core/u_ro/g_bank[1].u_ram
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     2    0.105836    0.050000    0.000000    0.000000 ^ clk (in)
+     1    0.015972    0.030096    0.140942    0.140942 ^ clkbuf_regs_0_clk/X (sg13g2_buf_16)
+     8    0.217367    0.104404    0.142024    0.282966 ^ clkbuf_0_clk_regs/X (sg13g2_buf_16)
+     5    0.060484    0.046716    0.186051    0.469017 ^ clkbuf_3_3_0_clk_regs/X (sg13g2_buf_16)
+                      0.049568    0.010243    0.479260 ^ f_i2/CLK (sg13g2_dfrbpq_2)
+     2    0.048967    0.138333    0.376966    0.856226 v f_i2/Q (sg13g2_dfrbpq_2)
+     2    0.080436    0.127495    0.242380    1.098606 v u_fft/u_core/u_ro/place273/X (sg13g2_buf_4)
+                      0.174757    0.016962    1.115568 v u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[34] (RM_IHPSG13_1P_256x48_c2_bm_bist)
+                                              1.115568   data arrival time
+
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     2    0.110482    0.050000    0.000000    0.000000 ^ clk (in)
+     1    0.058304    0.043860    0.136882    0.136882 ^ delaybuf_0_clk/X (sg13g2_buf_16)
+     1    0.039816    0.037077    0.118795    0.255678 ^ delaybuf_1_clk/X (sg13g2_buf_16)
+     1    0.030745    0.033693    0.106889    0.362567 ^ delaybuf_2_clk/X (sg13g2_buf_16)
+     2    0.065074    0.045192    0.113395    0.475962 ^ clkbuf_0_clk/X (sg13g2_buf_16)
+     1    0.040458    0.037131    0.112044    0.588006 ^ clkbuf_1_1__f_clk/X (sg13g2_buf_16)
+                      0.051182    0.007509    0.595515 ^ u_fft/u_core/u_ro/g_bank[1].u_ram/A_CLK (RM_IHPSG13_1P_256x48_c2_bm_bist)
+                                  0.050000    0.645515   clock uncertainty
+                                  0.000000    0.645515   clock reconvergence pessimism
+                                  0.874686    1.520202   library hold time
+                                              1.520202   data required time
+---------------------------------------------------------------------------------------------
+                                              1.520202   data required time
+                                             -1.115568   data arrival time
+---------------------------------------------------------------------------------------------
+                                             -0.404634   slack (VIOLATED)
+
+
+=== end path_min ===
+=== violators_min ===
+min_delay/hold group clk
+
+                                        Required      Actual
+Endpoint                                   Delay       Delay       Slack
+------------------------------------------------------------------------
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[34] (RM_IHPSG13_1P_256x48_c2_bm_bist)    1.520202    1.115568   -0.404634 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[39] (RM_IHPSG13_1P_256x48_c2_bm_bist)    1.501204    1.173600   -0.327603 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[32] (RM_IHPSG13_1P_256x48_c2_bm_bist)    1.519015    1.192978   -0.326038 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[35] (RM_IHPSG13_1P_256x48_c2_bm_bist)    1.522039    1.198449   -0.323589 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[36] (RM_IHPSG13_1P_256x48_c2_bm_bist)    1.514230    1.246740   -0.267490 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[38] (RM_IHPSG13_1P_256x48_c2_bm_bist)    1.516570    1.254425   -0.262145 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_ADDR[0] (RM_IHPSG13_1P_256x48_c2_bm_bist)    1.144779    0.942429   -0.202351 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[44] (RM_IHPSG13_1P_256x48_c2_bm_bist)    1.482397    1.292910   -0.189488 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[47] (RM_IHPSG13_1P_256x48_c2_bm_bist)    1.603857    1.414593   -0.189264 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[42] (RM_IHPSG13_1P_256x48_c2_bm_bist)    1.482393    1.301110   -0.181283 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[43] (RM_IHPSG13_1P_256x48_c2_bm_bist)    1.479285    1.304615   -0.174670 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[33] (RM_IHPSG13_1P_256x48_c2_bm_bist)    1.515482    1.353917   -0.161565 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[46] (RM_IHPSG13_1P_256x48_c2_bm_bist)    1.603224    1.451856   -0.151368 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[45] (RM_IHPSG13_1P_256x48_c2_bm_bist)    1.454097    1.310148   -0.143950 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[37] (RM_IHPSG13_1P_256x48_c2_bm_bist)    1.495314    1.400373   -0.094941 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[16] (RM_IHPSG13_1P_256x48_c2_bm_bist)    1.488181    1.463360   -0.024821 (VIOLATED)
+
+=== end violators_min ===
+=== unconstrained ===
+max_delay/setup group clk
+
+                                        Required      Actual
+Endpoint                                   Delay       Delay       Slack
+------------------------------------------------------------------------
+f_o6/D (sg13g2_dfrbpq_2)                9.934227    7.579087    2.355140 (MET)
+f_o14/D (sg13g2_dfrbpq_2)               9.956092    7.550823    2.405269 (MET)
+f_o3/D (sg13g2_dfrbpq_2)                9.955004    7.511822    2.443183 (MET)
+f_o8/D (sg13g2_dfrbpq_2)                9.958327    7.425442    2.532885 (MET)
+f_o0/D (sg13g2_dfrbpq_2)                9.947999    7.407578    2.540422 (MET)
+f_o12/D (sg13g2_dfrbpq_2)               9.963743    7.362156    2.601587 (MET)
+f_o11/D (sg13g2_dfrbpq_2)               9.980519    7.345217    2.635302 (MET)
+f_o7/D (sg13g2_dfrbpq_2)                9.980647    7.342326    2.638321 (MET)
+f_o1/D (sg13g2_dfrbpq_2)                9.978537    7.322191    2.656345 (MET)
+f_o10/D (sg13g2_dfrbpq_2)               9.979720    7.300459    2.679261 (MET)
+f_o2/D (sg13g2_dfrbpq_2)                9.997127    7.303612    2.693515 (MET)
+f_o9/D (sg13g2_dfrbpq_2)                9.961189    7.247135    2.714054 (MET)
+f_o4/D (sg13g2_dfrbpq_2)                9.969562    7.231630    2.737931 (MET)
+f_o5/D (sg13g2_dfrbpq_2)                9.992386    7.188591    2.803796 (MET)
+f_o13/D (sg13g2_dfrbpq_2)               9.995583    7.179373    2.816209 (MET)
+f_o15/D (sg13g2_dfrbpq_2)               9.995372    7.129601    2.865770 (MET)
+out_re[11] (output)                     7.800000    1.956764    5.843236 (MET)
+out_re[13] (output)                     7.800000    1.833240    5.966760 (MET)
+out_re[8] (output)                      7.800000    1.827822    5.972178 (MET)
+out_re[10] (output)                     7.800000    1.819695    5.980304 (MET)
+out_re[9] (output)                      7.800000    1.819157    5.980843 (MET)
+out_re[15] (output)                     7.800000    1.803973    5.996027 (MET)
+out_re[14] (output)                     7.800000    1.795378    6.004622 (MET)
+out_re[1] (output)                      7.800000    1.747590    6.052410 (MET)
+out_re[12] (output)                     7.800000    1.745167    6.054833 (MET)
+out_re[7] (output)                      7.800000    1.733859    6.066141 (MET)
+out_re[2] (output)                      7.800000    1.562353    6.237647 (MET)
+out_re[6] (output)                      7.800000    1.519882    6.280118 (MET)
+out_re[4] (output)                      7.800000    1.442222    6.357779 (MET)
+out_re[3] (output)                      7.800000    1.405533    6.394467 (MET)
+out_re[0] (output)                      7.800000    1.382304    6.417696 (MET)
+out_re[5] (output)                      7.800000    1.347468    6.452532 (MET)
+u_fft/u_core/u_ro/a5/D (sg13g2_dfrbpq_1)    9.787601    2.329018    7.458583 (MET)
+u_fft/u_core/u_ro/a1/D (sg13g2_dfrbpq_1)    9.847444    2.098099    7.749344 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[21] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.766747    2.968608    7.798140 (MET)
+u_fft/u_core/u_ro/a6/D (sg13g2_dfrbpq_1)    9.866655    1.963727    7.902928 (MET)
+u_fft/u_core/u_ro/a3/D (sg13g2_dfrbpq_1)    9.845222    1.932739    7.912483 (MET)
+f_en/D (sg13g2_dfrbpq_1)               10.043260    2.041595    8.001664 (MET)
+u_fft/u_core/u_ro/a4/D (sg13g2_dfrbpq_1)    9.876989    1.871267    8.005723 (MET)
+u_fft/u_core/u_ro/a7/D (sg13g2_dfrbpq_1)    9.861030    1.832428    8.028602 (MET)
+f_i6/D (sg13g2_dfrbpq_1)               10.059784    2.024465    8.035318 (MET)
+f_w0/D (sg13g2_dfrbpq_1)               10.055509    2.018581    8.036928 (MET)
+f_w1/D (sg13g2_dfrbpq_1)               10.057536    2.015900    8.041636 (MET)
+f_i14/D (sg13g2_dfrbpq_1)              10.065106    2.022363    8.042744 (MET)
+u_fft/u_core/u_ro/a2/D (sg13g2_dfrbpq_1)    9.846745    1.791306    8.055439 (MET)
+f_i1/D (sg13g2_dfrbpq_1)               10.070056    2.013605    8.056451 (MET)
+f_i3/D (sg13g2_dfrbpq_2)               10.070868    2.014357    8.056510 (MET)
+f_i4/D (sg13g2_dfrbpq_1)               10.070769    2.013925    8.056845 (MET)
+f_i10/D (sg13g2_dfrbpq_1)              10.070441    2.012558    8.057883 (MET)
+f_i7/D (sg13g2_dfrbpq_1)               10.070542    2.012538    8.058003 (MET)
+f_i2/D (sg13g2_dfrbpq_2)               10.071717    2.012446    8.059271 (MET)
+f_i5/D (sg13g2_dfrbpq_1)               10.070982    2.011567    8.059415 (MET)
+f_i13/D (sg13g2_dfrbpq_1)              10.071298    2.011680    8.059618 (MET)
+f_i0/D (sg13g2_dfrbpq_2)               10.071268    2.011241    8.060027 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[1] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.047738    2.987575    8.060163 (MET)
+f_i11/D (sg13g2_dfrbpq_1)              10.073128    2.011089    8.062038 (MET)
+f_i15/D (sg13g2_dfrbpq_1)              10.073695    2.010526    8.063169 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[17] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.048721    2.985436    8.063286 (MET)
+f_i8/D (sg13g2_dfrbpq_1)               10.074527    2.010535    8.063992 (MET)
+f_i9/D (sg13g2_dfrbpq_1)               10.074654    2.010405    8.064248 (MET)
+f_i12/D (sg13g2_dfrbpq_1)              10.074424    2.009607    8.064816 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[5] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.032260    2.956054    8.076205 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[33] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.052328    2.975763    8.076566 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[21] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.033159    2.953924    8.079236 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[1] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.053783    2.961263    8.092521 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[37] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.037043    2.942018    8.095025 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[5] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.037514    2.931992    8.105522 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[22] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.707287    2.598174    8.109113 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_MEN (RM_IHPSG13_1P_256x48_c2_bm_bist)    9.831911    1.672864    8.159046 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_WEN (RM_IHPSG13_1P_256x48_c2_bm_bist)    9.853971    1.673687    8.180284 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[4] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.032847    2.761014    8.271834 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[20] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.034606    2.757427    8.277179 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[36] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.038190    2.748446    8.289744 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[23] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.735702    2.442470    8.293231 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[4] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.039499    2.738751    8.300749 (MET)
+u_fft/u_core/u_ro/a0/D (sg13g2_dfrbpq_1)   10.025676    1.624147    8.401528 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[18] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.786798    2.383156    8.403641 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[19] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.890089    2.476158    8.413931 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[6] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.988601    2.555020    8.433580 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[22] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.990644    2.550576    8.440068 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[38] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.995324    2.537052    8.458273 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[6] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.996175    2.525713    8.470462 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[9] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.043439    2.572014    8.471425 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[25] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.045162    2.568886    8.476276 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[41] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.049166    2.560235    8.488931 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[3] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.016757    2.527730    8.489027 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[19] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.018362    2.524768    8.493593 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[8] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.053873    2.543789    8.510083 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[35] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.024079    2.511590    8.512490 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[24] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.057440    2.538676    8.518764 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[17] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.073797    2.554263    8.519534 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[3] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.025143    2.503702    8.521441 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[40] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.062969    2.529133    8.533836 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[7] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.982069    2.415279    8.566791 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[23] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.984020    2.410791    8.573230 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[39] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.988996    2.394314    8.594682 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_MEN (RM_IHPSG13_1P_256x48_c2_bm_bist)    9.912004    1.313738    8.598268 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[2] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.988117    2.386293    8.601825 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[7] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.989061    2.384960    8.604102 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[18] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.990738    2.381868    8.608871 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[34] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.996899    2.369109    8.627790 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[2] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.999887    2.355065    8.644823 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_WEN (RM_IHPSG13_1P_256x48_c2_bm_bist)    9.839283    1.189244    8.650039 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[10] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.972790    2.299804    8.672986 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[26] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.977850    2.293950    8.683900 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[42] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.987378    2.281204    8.706175 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[13] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.046409    2.337136    8.709272 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[29] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.049065    2.332820    8.716244 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[45] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.054693    2.321632    8.733062 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[20] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.049520    2.309354    8.740166 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[14] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.077271    2.321503    8.755768 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[30] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.081532    2.315412    8.766121 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_REN (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.182552    1.415558    8.766994 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[46] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.085310    2.309057    8.776253 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[12] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.029122    2.221871    8.807252 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[28] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.031594    2.217613    8.813982 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[9] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.910563    2.095226    8.815337 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[15] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.082225    2.263821    8.818404 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[31] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.084898    2.260291    8.824607 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[25] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.912272    2.086530    8.825742 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[44] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.036048    2.208366    8.827682 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[47] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.090440    2.251829    8.838611 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[8] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.944449    2.083330    8.861118 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_ADDR[3] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.568685    1.703684    8.865001 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[24] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.946022    2.076281    8.869741 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[11] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.126220    2.251028    8.875191 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[27] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.127459    2.248714    8.878744 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[43] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.129140    2.245212    8.883927 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_REN (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.147216    1.224696    8.922520 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_ADDR[0] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.624844    1.672919    8.951924 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[0] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.007088    2.050522    8.956567 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[16] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.008690    2.047573    8.961117 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_DIN[32] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.012912    2.038396    8.974516 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[0] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.016266    2.021590    8.994676 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[13] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.896595    1.858274    9.038321 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[29] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.898079    1.850371    9.047709 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[14] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.919905    1.867842    9.052062 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[30] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.921780    1.859064    9.062716 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[11] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.932364    1.828474    9.103891 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[27] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.933231    1.823108    9.110123 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[15] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.926124    1.815607    9.110517 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[31] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.927255    1.808947    9.118308 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_ADDR[2] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.780077    1.618767    9.161309 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_ADDR[5] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.779849    1.615477    9.164372 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[10] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.974526    1.799079    9.175447 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[26] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.975387    1.794034    9.181353 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_ADDR[4] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.398813    1.197256    9.201557 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[12] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.012834    1.766505    9.246328 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[28] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.013488    1.762348    9.251141 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_ADDR[6] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.812145    1.529409    9.282737 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_ADDR[6] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.515894    1.223987    9.291908 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_ADDR[1] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.517819    1.219512    9.298307 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_ADDR[4] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.465351    1.138605    9.326747 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_ADDR[3] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.019015    1.669218    9.349797 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_ADDR[2] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.552708    1.201272    9.351436 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_ADDR[5] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.554728    1.194728    9.359999 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_ADDR[7] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.499057    1.137671    9.361385 (MET)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_ADDR[7] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.743901    1.296876    9.447024 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[40] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.120571    1.657697    9.462875 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[41] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.124385    1.650647    9.473739 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_ADDR[1] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.598776    1.079492    9.519283 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[16] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.138484    1.617983    9.520501 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[37] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.148975    1.554654    9.594321 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[33] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.172785    1.507126    9.665659 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[45] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.094783    1.397237    9.697546 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[46] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.281776    1.571885    9.709892 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[43] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.127039    1.399298    9.727741 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[42] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.131038    1.395296    9.735743 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[44] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.131020    1.386353    9.744668 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[47] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.282004    1.529758    9.752246 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[38] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.174962    1.387293    9.787669 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_ADDR[0] (RM_IHPSG13_1P_256x48_c2_bm_bist)   10.714925    0.925561    9.789363 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[36] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.172976    1.368761    9.804214 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[39] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.157902    1.277162    9.880739 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[32] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.178428    1.294228    9.884199 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[35] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.182642    1.294902    9.887740 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[34] (RM_IHPSG13_1P_256x48_c2_bm_bist)   11.181156    1.201205    9.979951 (MET)
+
+=== end unconstrained ===
+=== max_slew ===
+max slew
+
+Pin                                        Limit        Slew       Slack
+------------------------------------------------------------------------
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[47]    0.595200    1.424111   -0.828911 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[47]    0.595200    1.424082   -0.828882 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[46]    0.595200    1.424054   -0.828854 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[46]    0.595200    1.423990   -0.828790 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[45]    0.595200    1.423918   -0.828718 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[45]    0.595200    1.423821   -0.828621 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[44]    0.595200    1.423717   -0.828517 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[44]    0.595200    1.423578   -0.828378 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[43]    0.595200    1.423419   -0.828220 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[43]    0.595200    1.423242   -0.828042 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[42]    0.595200    1.421404   -0.826204 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[42]    0.595200    1.419625   -0.824425 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[41]    0.595200    1.419389   -0.824189 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[41]    0.595200    1.419152   -0.823952 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[40]    0.595200    1.418873   -0.823673 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[40]    0.595200    1.418575   -0.823375 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[39]    0.595200    1.418260   -0.823060 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[39]    0.595200    1.417949   -0.822749 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[38]    0.595200    1.417592   -0.822392 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[38]    0.595200    1.417216   -0.822016 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[37]    0.595200    1.416853   -0.821653 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[37]    0.595200    1.416434   -0.821234 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[36]    0.595200    1.416000   -0.820800 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[36]    0.595200    1.415561   -0.820361 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[35]    0.595200    1.411377   -0.816177 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[35]    0.595200    1.407091   -0.811891 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[34]    0.595200    1.406571   -0.811371 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[34]    0.595200    1.406068   -0.810868 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[33]    0.595200    1.405439   -0.810239 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[33]    0.595200    1.404849   -0.809649 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[32]    0.595200    1.404262   -0.809062 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[32]    0.595200    1.403592   -0.808392 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[31]    0.595200    1.402938   -0.807738 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[31]    0.595200    1.402265   -0.807065 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[30]    0.595200    1.401630   -0.806430 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[30]    0.595200    1.400907   -0.805707 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[29]    0.595200    1.394281   -0.799080 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[29]    0.595200    1.387886   -0.792686 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[28]    0.595200    1.387105   -0.791905 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[28]    0.595200    1.386304   -0.791104 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[27]    0.595200    1.385486   -0.790286 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[27]    0.595200    1.384713   -0.789513 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[26]    0.595200    1.383853   -0.788653 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[26]    0.595200    1.382974   -0.787774 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[25]    0.595200    1.382148   -0.786948 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[25]    0.595200    1.381227   -0.786027 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[24]    0.595200    1.380290   -0.785090 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[24]    0.595200    1.379368   -0.784168 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_ADDR[3]    0.595200    1.375574   -0.780374 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_ADDR[4]    0.595200    1.375507   -0.780307 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[0]    0.595200    1.359877   -0.764677 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[0]    0.595200    1.359852   -0.764652 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[1]    0.595200    1.359823   -0.764623 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[1]    0.595200    1.359771   -0.764571 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[2]    0.595200    1.359705   -0.764505 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[2]    0.595200    1.359626   -0.764426 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[3]    0.595200    1.359521   -0.764320 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_ADDR[2]    0.595200    1.359095   -0.763895 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_ADDR[5]    0.595200    1.359090   -0.763890 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[3]    0.595200    1.358335   -0.763134 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_ADDR[0]    0.595200    1.358136   -0.762936 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_ADDR[1]    0.595200    1.358131   -0.762931 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_REN    0.595200    1.358116   -0.762916 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_WEN    0.595200    1.358105   -0.762905 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[4]    0.595200    1.357178   -0.761978 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[4]    0.595200    1.357005   -0.761805 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[5]    0.595200    1.356819   -0.761619 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[5]    0.595200    1.356616   -0.761416 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[6]    0.595200    1.356409   -0.761209 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[6]    0.595200    1.356158   -0.760958 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[7]    0.595200    1.355893   -0.760693 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[7]    0.595200    1.355609   -0.760409 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[8]    0.595200    1.355324   -0.760124 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[8]    0.595200    1.354993   -0.759793 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[9]    0.595200    1.354679   -0.759479 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[9]    0.595200    1.354280   -0.759080 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[10]    0.595200    1.353918   -0.758718 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[10]    0.595200    1.353511   -0.758311 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[11]    0.595200    1.353117   -0.757917 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[11]    0.595200    1.352664   -0.757464 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[12]    0.595200    1.352191   -0.756991 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[12]    0.595200    1.351700   -0.756500 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[13]    0.595200    1.351225   -0.756025 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[13]    0.595200    1.350678   -0.755479 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[14]    0.595200    1.350116   -0.754916 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[14]    0.595200    1.349530   -0.754330 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[15]    0.595200    1.348967   -0.753767 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[15]    0.595200    1.348329   -0.753129 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[16]    0.595200    1.347731   -0.752531 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[16]    0.595200    1.347045   -0.751845 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[17]    0.595200    1.346340   -0.751140 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[17]    0.595200    1.345614   -0.750414 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_MEN    0.595200    1.345266   -0.750066 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_CLK    0.595200    1.345105   -0.749905 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[18]    0.595200    1.344927   -0.749727 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[18]    0.595200    1.344149   -0.748948 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[19]    0.595200    1.343354   -0.748154 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[19]    0.595200    1.342534   -0.747334 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[20]    0.595200    1.341761   -0.746561 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[20]    0.595200    1.340890   -0.745690 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[21]    0.595200    1.340079   -0.744879 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[21]    0.595200    1.339089   -0.743889 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[22]    0.595200    1.338227   -0.743027 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[22]    0.595200    1.337267   -0.742067 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[23]    0.595200    1.336369   -0.741169 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[23]    0.595200    1.335360   -0.740160 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_ADDR[6]    0.595200    1.333353   -0.738153 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_ADDR[7]    0.595200    1.333140   -0.737940 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_ADDR[6]    0.595200    1.333044   -0.737844 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_ADDR[7]    0.595200    1.332692   -0.737492 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_MEN    0.595200    1.331260   -0.736060 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_CLK    0.595200    1.331258   -0.736058 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_ADDR[0]    0.595200    1.330221   -0.735021 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_ADDR[1]    0.595200    1.330215   -0.735015 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_REN    0.595200    1.330200   -0.735000 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_WEN    0.595200    1.330189   -0.734989 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[23]    0.595200    1.328846   -0.733646 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_ADDR[3]    0.595200    1.328662   -0.733462 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_ADDR[2]    0.595200    1.328288   -0.733088 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_ADDR[5]    0.595200    1.328230   -0.733030 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_ADDR[4]    0.595200    1.327582   -0.732382 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[23]    0.595200    1.327368   -0.732168 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[24]    0.595200    1.321223   -0.726023 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[24]    0.595200    1.319552   -0.724352 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[22]    0.595200    1.313876   -0.718676 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[25]    0.595200    1.305396   -0.710196 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[22]    0.595200    1.300052   -0.704852 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[21]    0.595200    1.298447   -0.703247 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[21]    0.595200    1.296952   -0.701752 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[20]    0.595200    1.295128   -0.699928 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[20]    0.595200    1.293462   -0.698262 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[19]    0.595200    1.291839   -0.696639 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[25]    0.595200    1.291559   -0.696359 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[26]    0.595200    1.290053   -0.694853 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[19]    0.595200    1.290022   -0.694822 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[26]    0.595200    1.288397   -0.693197 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[18]    0.595200    1.288287   -0.693087 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[27]    0.595200    1.286722   -0.691522 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[18]    0.595200    1.286537   -0.691337 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[27]    0.595200    1.285164   -0.689964 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[17]    0.595200    1.284905   -0.689705 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[28]    0.595200    1.283447   -0.688247 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[17]    0.595200    1.283111   -0.687911 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[28]    0.595200    1.281712   -0.686512 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[16]    0.595200    1.281292   -0.686092 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[16]    0.595200    1.279603   -0.684403 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[15]    0.595200    1.277741   -0.682541 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[15]    0.595200    1.275853   -0.680653 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[14]    0.595200    1.273747   -0.678547 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[14]    0.595200    1.271974   -0.676774 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[13]    0.595200    1.270023   -0.674823 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[13]    0.595200    1.268055   -0.672855 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[29]    0.595200    1.266476   -0.671276 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[12]    0.595200    1.266224   -0.671024 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[12]    0.595200    1.264210   -0.669010 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[11]    0.595200    1.262178   -0.666978 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[11]    0.595200    1.260206   -0.665006 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[10]    0.595200    1.258216   -0.663016 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[10]    0.595200    1.256118   -0.660918 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[9]    0.595200    1.254002   -0.658802 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[9]    0.595200    1.252037   -0.656837 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[29]    0.595200    1.251120   -0.655920 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[8]    0.595200    1.249877   -0.654677 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[30]    0.595200    1.249323   -0.654123 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[8]    0.595200    1.247698   -0.652498 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[30]    0.595200    1.247513   -0.652313 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[31]    0.595200    1.245822   -0.650622 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[7]    0.595200    1.245585   -0.650385 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[31]    0.595200    1.243964   -0.648764 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[7]    0.595200    1.243223   -0.648023 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[32]    0.595200    1.242088   -0.646888 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[6]    0.595200    1.240977   -0.645777 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[32]    0.595200    1.240194   -0.644994 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[6]    0.595200    1.238714   -0.643514 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[33]    0.595200    1.238424   -0.643224 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[5]    0.595200    1.236615   -0.641415 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[33]    0.595200    1.236484   -0.641284 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[34]    0.595200    1.234520   -0.639320 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[5]    0.595200    1.234302   -0.639102 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[34]    0.595200    1.232694   -0.637494 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[4]    0.595200    1.231975   -0.636775 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[35]    0.595200    1.230680   -0.635480 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[4]    0.595200    1.229815   -0.634615 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[35]    0.595200    1.228651   -0.633451 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[3]    0.595200    1.227444   -0.632244 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[36]    0.595200    1.226758   -0.631557 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[3]    0.595200    1.225048   -0.629848 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[36]    0.595200    1.224677   -0.629477 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[2]    0.595200    1.222852   -0.627652 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[37]    0.595200    1.222572   -0.627372 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[37]    0.595200    1.220448   -0.625248 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[38]    0.595200    1.218470   -0.623270 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[38]    0.595200    1.216297   -0.621097 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[39]    0.595200    1.214101   -0.618901 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[39]    0.595200    1.212062   -0.616862 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[40]    0.595200    1.209818   -0.614618 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[40]    0.595200    1.207553   -0.612353 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[41]    0.595200    1.205266   -0.610066 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[41]    0.595200    1.203142   -0.607942 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[2]    0.595200    1.201251   -0.606051 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[42]    0.595200    1.200805   -0.605605 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[42]    0.595200    1.198451   -0.603251 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[43]    0.595200    1.196265   -0.601065 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[43]    0.595200    1.193866   -0.598666 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[1]    0.595200    1.180136   -0.584936 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[1]    0.595200    1.177659   -0.582459 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_BM[0]    0.595200    1.175258   -0.580058 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[44]    0.595200    1.172207   -0.577007 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_DIN[0]    0.595200    1.153526   -0.558326 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[44]    0.595200    1.151353   -0.556152 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[45]    0.595200    1.148994   -0.553794 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[45]    0.595200    1.146513   -0.551313 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[46]    0.595200    1.144014   -0.548814 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[46]    0.595200    1.141698   -0.546498 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_BM[47]    0.595200    1.139156   -0.543956 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_DIN[47]    0.595200    1.136600   -0.541399 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_EN    1.000000    1.358506   -0.358506 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_EN    1.000000    1.329964   -0.329964 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_ADDR[4]    0.595200    0.844615   -0.249415 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_ADDR[4]    0.595200    0.771765   -0.176565 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_ADDR[7]    0.595200    0.732716   -0.137516 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[22]    0.595200    0.730958   -0.135758 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_ADDR[6]    0.595200    0.713920   -0.118720 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_ADDR[1]    0.595200    0.713190   -0.117990 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[23]    0.595200    0.699338   -0.104138 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_ADDR[2]    0.595200    0.672825   -0.077625 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_ADDR[5]    0.595200    0.671987   -0.076787 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[21]    0.595200    0.664789   -0.069589 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_ADDR[3]    0.595200    0.654990   -0.059790 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_DIN[18]    0.595200    0.642477   -0.047277 (VIOLATED)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_ADDR[1]    0.595200    0.621400   -0.026200 (VIOLATED)
+
+=== end max_slew ===
+=== max_capacitance ===
+=== end max_capacitance ===
+=== max_fanout ===
+max fanout
+
+Pin                                   Limit Fanout  Slack
+---------------------------------------------------------
+u_fft/u_core/u_ro/place274/X              8     13     -5 (VIOLATED)
+u_fft/u_core/u_ro/place286/X              8      9        (VIOLATED)
+
+=== end max_fanout ===
+=== min_pulse_width ===
+                                        Required      Actual
+Pin                                        Width       Width       Slack
+------------------------------------------------------------------------
+u_fft/u_core/u_ro/g_bank[0].u_ram/A_CLK (high)    0.400000    5.033817    4.633817 (MET)
+u_fft/u_core/u_ro/g_bank[1].u_ram/A_CLK (high)    0.400000    5.033894    4.633894 (MET)
+f_o0/CLK (low)                          0.285758    4.992432    4.706674 (MET)
+f_o3/CLK (low)                          0.285747    4.992432    4.706685 (MET)
+f_o2/CLK (low)                          0.285676    4.992426    4.706750 (MET)
+u_fft/u_core/u_ro/a3/CLK (low)          0.284348    4.992415    4.708066 (MET)
+u_fft/u_core/u_ro/a6/CLK (low)          0.284337    4.992414    4.708076 (MET)
+u_fft/u_core/u_ro/a0/CLK (low)          0.284331    4.992414    4.708083 (MET)
+u_fft/u_core/u_ro/a4/CLK (low)          0.263417    4.991159    4.727742 (MET)
+u_fft/u_core/u_ro/a2/CLK (low)          0.263389    4.991158    4.727769 (MET)
+u_fft/u_core/u_ro/a1/CLK (low)          0.263381    4.991158    4.727777 (MET)
+u_fft/u_core/u_ro/a5/CLK (low)          0.263288    4.991153    4.727866 (MET)
+u_fft/u_core/u_ro/a7/CLK (low)          0.263269    4.991152    4.727883 (MET)
+f_i14/CLK (low)                         0.257452    4.990569    4.733117 (MET)
+f_i9/CLK (low)                          0.257188    4.990555    4.733367 (MET)
+f_i8/CLK (low)                          0.257172    4.990554    4.733382 (MET)
+f_i13/CLK (low)                         0.256824    4.990649    4.733826 (MET)
+f_i3/CLK (low)                          0.256633    4.990525    4.733892 (MET)
+f_i10/CLK (low)                         0.256739    4.990646    4.733907 (MET)
+f_i5/CLK (low)                          0.256552    4.990631    4.734079 (MET)
+f_i4/CLK (low)                          0.256387    4.990512    4.734125 (MET)
+f_i0/CLK (low)                          0.256490    4.990626    4.734136 (MET)
+f_i15/CLK (low)                         0.256195    4.990448    4.734252 (MET)
+f_i12/CLK (low)                         0.256173    4.990446    4.734272 (MET)
+f_i11/CLK (low)                         0.256118    4.990444    4.734326 (MET)
+f_i6/CLK (low)                          0.256197    4.990611    4.734414 (MET)
+f_i2/CLK (low)                          0.255796    4.990420    4.734623 (MET)
+f_i1/CLK (low)                          0.255383    4.990401    4.735018 (MET)
+f_i7/CLK (low)                          0.255350    4.990458    4.735108 (MET)
+f_en/CLK (low)                          0.254903    4.990531    4.735628 (MET)
+f_o7/CLK (low)                          0.254771    4.990684    4.735913 (MET)
+f_o1/CLK (low)                          0.254561    4.990670    4.736109 (MET)
+f_o8/CLK (low)                          0.254495    4.990685    4.736190 (MET)
+f_o5/CLK (low)                          0.254355    4.990673    4.736317 (MET)
+f_o4/CLK (low)                          0.254254    4.990665    4.736412 (MET)
+f_o14/CLK (low)                         0.253093    4.990629    4.737535 (MET)
+f_o11/CLK (low)                         0.252889    4.990615    4.737726 (MET)
+f_o10/CLK (low)                         0.252521    4.990595    4.738074 (MET)
+f_o9/CLK (low)                          0.252197    4.990570    4.738372 (MET)
+f_o12/CLK (low)                         0.251764    4.990464    4.738701 (MET)
+f_o13/CLK (low)                         0.251512    4.990448    4.738935 (MET)
+f_o6/CLK (low)                          0.251567    4.990536    4.738969 (MET)
+f_o15/CLK (low)                         0.251339    4.990437    4.739098 (MET)
+f_w0/CLK (low)                          0.251303    4.990441    4.739137 (MET)
+f_w1/CLK (low)                          0.251241    4.990430    4.739189 (MET)
+f_o0/CLK (high)                         0.213463    5.006083    4.792620 (MET)
+f_o3/CLK (high)                         0.213450    5.006083    4.792634 (MET)
+f_o2/CLK (high)                         0.213366    5.006088    4.792722 (MET)
+u_fft/u_core/u_ro/a3/CLK (high)         0.211713    5.006084    4.794371 (MET)
+u_fft/u_core/u_ro/a6/CLK (high)         0.211699    5.006084    4.794385 (MET)
+u_fft/u_core/u_ro/a0/CLK (high)         0.211692    5.006085    4.794394 (MET)
+u_fft/u_core/u_ro/a4/CLK (high)         0.192696    5.007374    4.814678 (MET)
+u_fft/u_core/u_ro/a2/CLK (high)         0.192664    5.007375    4.814711 (MET)
+u_fft/u_core/u_ro/a1/CLK (high)         0.192655    5.007376    4.814721 (MET)
+u_fft/u_core/u_ro/a5/CLK (high)         0.192547    5.007379    4.814831 (MET)
+u_fft/u_core/u_ro/a7/CLK (high)         0.192526    5.007380    4.814854 (MET)
+f_i14/CLK (high)                        0.187101    5.007785    4.820685 (MET)
+f_i9/CLK (high)                         0.186801    5.007794    4.820993 (MET)
+f_i8/CLK (high)                         0.186782    5.007795    4.821013 (MET)
+f_i3/CLK (high)                         0.186168    5.007813    4.821645 (MET)
+f_i13/CLK (high)                        0.185951    5.007699    4.821748 (MET)
+f_i10/CLK (high)                        0.185853    5.007700    4.821848 (MET)
+f_i4/CLK (high)                         0.185887    5.007821    4.821934 (MET)
+f_i5/CLK (high)                         0.185637    5.007710    4.822073 (MET)
+f_i15/CLK (high)                        0.185721    5.007856    4.822136 (MET)
+f_i0/CLK (high)                         0.185567    5.007713    4.822146 (MET)
+f_i12/CLK (high)                        0.185696    5.007857    4.822162 (MET)
+f_i11/CLK (high)                        0.185632    5.007859    4.822227 (MET)
+f_i6/CLK (high)                         0.185226    5.007723    4.822497 (MET)
+f_i2/CLK (high)                         0.185266    5.007874    4.822608 (MET)
+f_i1/CLK (high)                         0.184789    5.007886    4.823097 (MET)
+f_i7/CLK (high)                         0.184698    5.007855    4.823157 (MET)
+f_o7/CLK (high)                         0.183746    5.007575    4.823829 (MET)
+f_en/CLK (high)                         0.183722    5.007772    4.824050 (MET)
+f_o1/CLK (high)                         0.183501    5.007583    4.824083 (MET)
+f_o8/CLK (high)                         0.183417    5.007576    4.824159 (MET)
+f_o5/CLK (high)                         0.183256    5.007584    4.824328 (MET)
+f_o4/CLK (high)                         0.183137    5.007588    4.824451 (MET)
+f_o14/CLK (high)                        0.182406    5.007681    4.825276 (MET)
+f_o11/CLK (high)                        0.182171    5.007689    4.825518 (MET)
+f_o10/CLK (high)                        0.181748    5.007703    4.825955 (MET)
+f_o9/CLK (high)                         0.181378    5.007719    4.826340 (MET)
+f_o6/CLK (high)                         0.180648    5.007739    4.827091 (MET)
+f_o12/CLK (high)                        0.180726    5.007856    4.827130 (MET)
+f_o13/CLK (high)                        0.180430    5.007866    4.827436 (MET)
+f_o15/CLK (high)                        0.180228    5.007874    4.827646 (MET)
+f_w0/CLK (high)                         0.180185    5.007872    4.827687 (MET)
+f_w1/CLK (high)                         0.180113    5.007877    4.827765 (MET)
+
+=== end min_pulse_width ===
+=== min_pulse_width_worst ===
+Pin: u_fft/u_core/u_ro/g_bank[0].u_ram/A_CLK
+Check: sequential_clock_pulse_width
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.596685    0.596685   clock network delay (propagated)
+   0.000000    0.596685   u_fft/u_core/u_ro/g_bank[0].u_ram/A_CLK
+               0.596685   open edge arrival time
+
+   5.000000    5.000000   clock clk (fall edge)
+   0.623830    5.623830   clock network delay (propagated)
+   0.000000    5.623830   u_fft/u_core/u_ro/g_bank[0].u_ram/A_CLK
+   0.006671    5.630501   clock reconvergence pessimism
+               5.630501   close edge arrival time
+-----------------------------------------------------------------
+               0.400000   required pulse width (high)
+               5.033817   actual pulse width
+-----------------------------------------------------------------
+               4.633817   slack (MET)
+
+
+=== end min_pulse_width_worst ===
+=== clock_sinks ===
+clock sinks: 45
+flop CLK pins: 43
+=== end clock_sinks ===
+=== clock_skew ===
+Clock clk
+0.596685 source latency u_fft/u_core/u_ro/g_bank[0].u_ram/A_CLK ^
+-0.461043 target latency f_o6/CLK ^
+0.200000 clock uncertainty
+0.000000 CRPR
+--------------
+0.335642 setup skew
+
+Clock clk
+0.459304 source latency u_fft/u_core/u_ro/a7/CLK ^
+-0.596685 target latency u_fft/u_core/u_ro/g_bank[0].u_ram/A_CLK ^
+-0.050000 clock uncertainty
+0.000000 CRPR
+--------------
+-0.187381 hold skew
+
+=== end clock_skew ===
+=== clock_latency ===
+Clock clk
+rise -> rise
+    min     max
+0.000000 0.000000 source latency
+0.459304         network latency u_fft/u_core/u_ro/a7/CLK
+        0.596685 network latency u_fft/u_core/u_ro/g_bank[0].u_ram/A_CLK
+---------------
+0.459304 0.596685 latency
+        0.137381 skew
+
+fall -> fall
+    min     max
+0.000000 0.000000 source latency
+0.468152         network latency u_fft/u_core/u_ro/a7/CLK
+        0.630501 network latency u_fft/u_core/u_ro/g_bank[0].u_ram/A_CLK
+---------------
+0.468152 0.630501 latency
+        0.162349 skew
+
+
+=== end clock_latency ===
+=== sram_clock ===
+SRAM pin u_fft/u_core/u_ro/g_bank[0].u_ram/A_CLK
+(clk ^) r 0.588434:0.596685 f ---:---
+(clk v) r ---:--- f 5.623830:5.630501
+SRAM pin u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_CLK
+SRAM pin u_fft/u_core/u_ro/g_bank[0].u_ram/A_BIST_EN
+SRAM pin u_fft/u_core/u_ro/g_bank[0].u_ram/A_DLY
+SRAM pin u_fft/u_core/u_ro/g_bank[0].u_ram/A_MEN
+(clk ^) r 1.642910:1.672864 f 1.493494:1.521706
+SRAM pin u_fft/u_core/u_ro/g_bank[0].u_ram/A_WEN
+(clk ^) r 1.644501:1.673687 f 1.492738:1.520183
+SRAM pin u_fft/u_core/u_ro/g_bank[0].u_ram/A_REN
+(clk ^) r 1.531703:1.549840 f 1.397638:1.415558
+Startpoint: u_fft/u_core/u_ro/g_bank[0].u_ram
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: f_o15 (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.588434    0.588434   clock network delay (propagated)
+   0.000000    0.588434 ^ u_fft/u_core/u_ro/g_bank[0].u_ram/A_CLK (RM_IHPSG13_1P_256x48_c2_bm_bist)
+   5.197699    5.786132 v u_fft/u_core/u_ro/g_bank[0].u_ram/A_DOUT[15] (RM_IHPSG13_1P_256x48_c2_bm_bist)
+   0.141671    5.927803 v u_fft/u_core/u_ro/wire356/X (sg13g2_buf_4)
+   0.152271    6.080073 v u_fft/u_core/u_ro/wire355/X (sg13g2_buf_4)
+   0.390971    6.471045 v u_fft/u_core/u_ro/place225/X (sg13g2_buf_1)
+   0.311057    6.782101 v u_fft/u_core/u_ro/x15/X (sg13g2_xor2_1)
+   0.000756    6.782857 v f_o15/D (sg13g2_dfrbpq_2)
+               6.782857   data arrival time
+
+   0.000000    0.000000   clock clk (rise edge)
+   0.482927    0.482927   clock network delay (propagated)
+   0.050000    0.532927   clock uncertainty
+   0.000000    0.532927   clock reconvergence pessimism
+               0.532927 ^ f_o15/CLK (sg13g2_dfrbpq_2)
+  -0.067855    0.465072   library hold time
+               0.465072   data required time
+-----------------------------------------------------------------
+               0.465072   data required time
+              -6.782857   data arrival time
+-----------------------------------------------------------------
+               6.317785   slack (MET)
+
+
+Startpoint: u_fft/u_core/u_ro/g_bank[0].u_ram
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: f_o6 (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.596685    0.596685   clock network delay (propagated)
+   0.000000    0.596685 ^ u_fft/u_core/u_ro/g_bank[0].u_ram/A_CLK (RM_IHPSG13_1P_256x48_c2_bm_bist)
+   5.313646    5.910330 ^ u_fft/u_core/u_ro/g_bank[0].u_ram/A_DOUT[6] (RM_IHPSG13_1P_256x48_c2_bm_bist)
+   0.186534    6.096865 ^ u_fft/u_core/u_ro/wire344/X (sg13g2_buf_4)
+   0.210422    6.307286 ^ u_fft/u_core/u_ro/wire343/X (sg13g2_buf_4)
+   0.710697    7.017984 ^ u_fft/u_core/u_ro/place219/X (sg13g2_buf_1)
+   0.559835    7.577818 ^ u_fft/u_core/u_ro/x6/X (sg13g2_xor2_1)
+   0.001268    7.579087 ^ f_o6/D (sg13g2_dfrbpq_2)
+               7.579087   data arrival time
+
+  10.000000   10.000000   clock clk (rise edge)
+   0.461043   10.461043   clock network delay (propagated)
+  -0.200000   10.261043   clock uncertainty
+   0.000000   10.261043   clock reconvergence pessimism
+              10.261043 ^ f_o6/CLK (sg13g2_dfrbpq_2)
+  -0.326816    9.934227   library setup time
+               9.934227   data required time
+-----------------------------------------------------------------
+               9.934227   data required time
+              -7.579087   data arrival time
+-----------------------------------------------------------------
+               2.355140   slack (MET)
+
+
+SRAM pin u_fft/u_core/u_ro/g_bank[1].u_ram/A_CLK
+(clk ^) r 0.587323:0.595515 f ---:---
+(clk v) r ---:--- f 5.622795:5.629409
+SRAM pin u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_CLK
+SRAM pin u_fft/u_core/u_ro/g_bank[1].u_ram/A_BIST_EN
+SRAM pin u_fft/u_core/u_ro/g_bank[1].u_ram/A_DLY
+SRAM pin u_fft/u_core/u_ro/g_bank[1].u_ram/A_MEN
+(clk ^) r 1.284332:1.313738 f 1.192383:1.220102
+SRAM pin u_fft/u_core/u_ro/g_bank[1].u_ram/A_WEN
+(clk ^) r 1.260893:1.278651 f 1.171682:1.189244
+SRAM pin u_fft/u_core/u_ro/g_bank[1].u_ram/A_REN
+(clk ^) r 1.292979:1.321624 f 1.197737:1.224696
+Startpoint: u_fft/u_core/u_ro/g_bank[1].u_ram
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: f_o2 (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.587323    0.587323   clock network delay (propagated)
+   0.000000    0.587323 ^ u_fft/u_core/u_ro/g_bank[1].u_ram/A_CLK (RM_IHPSG13_1P_256x48_c2_bm_bist)
+   5.223202    5.810525 v u_fft/u_core/u_ro/g_bank[1].u_ram/A_DOUT[2] (RM_IHPSG13_1P_256x48_c2_bm_bist)
+   0.150668    5.961194 v u_fft/u_core/u_ro/wire318/X (sg13g2_buf_4)
+   0.154932    6.116126 v u_fft/u_core/u_ro/wire317/X (sg13g2_buf_4)
+   0.160637    6.276762 v u_fft/u_core/u_ro/x2/X (sg13g2_xor2_1)
+   0.000693    6.277456 v f_o2/D (sg13g2_dfrbpq_2)
+               6.277456   data arrival time
+
+   0.000000    0.000000   clock clk (rise edge)
+   0.484573    0.484573   clock network delay (propagated)
+   0.050000    0.534573   clock uncertainty
+   0.000000    0.534573   clock reconvergence pessimism
+               0.534573 ^ f_o2/CLK (sg13g2_dfrbpq_2)
+  -0.059352    0.475221   library hold time
+               0.475221   data required time
+-----------------------------------------------------------------
+               0.475221   data required time
+              -6.277456   data arrival time
+-----------------------------------------------------------------
+               5.802235   slack (MET)
+
+
+Startpoint: u_fft/u_core/u_ro/g_bank[1].u_ram
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: f_o12 (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.595515    0.595515   clock network delay (propagated)
+   0.000000    0.595515 ^ u_fft/u_core/u_ro/g_bank[1].u_ram/A_CLK (RM_IHPSG13_1P_256x48_c2_bm_bist)
+   5.307440    5.902956 ^ u_fft/u_core/u_ro/g_bank[1].u_ram/A_DOUT[12] (RM_IHPSG13_1P_256x48_c2_bm_bist)
+   0.174341    6.077296 ^ u_fft/u_core/u_ro/wire330/X (sg13g2_buf_4)
+   0.190753    6.268049 ^ u_fft/u_core/u_ro/wire329/X (sg13g2_buf_4)
+   0.192960    6.461009 ^ u_fft/u_core/u_ro/wire328/X (sg13g2_buf_4)
+   0.288064    6.749074 ^ u_fft/u_core/u_ro/x12/X (sg13g2_xor2_1)
+   0.001142    6.750215 ^ f_o12/D (sg13g2_dfrbpq_2)
+               6.750215   data arrival time
+
+  10.000000   10.000000   clock clk (rise edge)
+   0.470102   10.470102   clock network delay (propagated)
+  -0.200000   10.270103   clock uncertainty
+   0.000000   10.270103   clock reconvergence pessimism
+              10.270103 ^ f_o12/CLK (sg13g2_dfrbpq_2)
+  -0.306360    9.963743   library setup time
+               9.963743   data required time
+-----------------------------------------------------------------
+               9.963743   data required time
+              -6.750215   data arrival time
+-----------------------------------------------------------------
+               3.213528   slack (MET)
+
+
+=== end sram_clock ===
+=== area ===
+Design area 147150 um^2 2% utilization.
+=== end area ===
+Timing reports complete for slow_1p08V_125C

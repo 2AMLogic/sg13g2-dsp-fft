@@ -1,0 +1,3 @@
+klt: warning: this run's anchor directory is git-ignored (flow/build/fp5/), so its output paths are reported as {"path": null, "scope": "external"}; the files are still written there, under .klt/<verb>/<run_id>/ or the named outputs.dir
+klt place-and-route: warning: request.power was supplied but what it placed could not be verified (no DEF is written at the 'floorplan' stage). Treat this run's power delivery as unconfirmed.
+klt place-and-route: warning: macro P/G pin (issue #11122): whether wiring touches the macro supply pins was not measured: no DEF is written at this stage

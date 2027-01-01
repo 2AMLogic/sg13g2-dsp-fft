@@ -1,0 +1,45 @@
+{
+  "VDD": {
+    "pins": [
+      "VDD",
+      "VDD!",
+      "VDDARRAY!"
+    ],
+    "wires": {
+      "TopMetal2:STRIPE": 36,
+      "TopMetal1:STRIPE": 35,
+      "Metal5:STRIPE": 71,
+      "Metal4:STRIPE": 35,
+      "Metal1:FOLLOWPIN": 392
+    },
+    "vias": {
+      "Metal4": 2737,
+      "TopMetal1": 1260,
+      "Metal5": 2485,
+      "Metal3": 12067,
+      "Metal2": 12067,
+      "Metal1": 12067
+    }
+  },
+  "VSS": {
+    "pins": [
+      "VSS",
+      "VSS!"
+    ],
+    "wires": {
+      "TopMetal2:STRIPE": 36,
+      "TopMetal1:STRIPE": 36,
+      "Metal5:STRIPE": 71,
+      "Metal4:STRIPE": 36,
+      "Metal1:FOLLOWPIN": 395
+    },
+    "vias": {
+      "Metal4": 2908,
+      "TopMetal1": 1296,
+      "Metal5": 2556,
+      "Metal3": 12440,
+      "Metal2": 12440,
+      "Metal1": 12440
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "no-files": {
+    "runner_exit_code": 1,
+    "sta_exit_code": null,
+    "failed_gates": [
+      "final_gds_has_both_sram_layouts",
+      "spef_written",
+      "sram_supply_figures_reached",
+      "sram_supply_open_control_fails",
+      "sta.fast_1p32V_m40C",
+      "sta.slow_1p08V_125C",
+      "sta.typ_1p20V_25C"
+    ],
+    "gate_count": 22,
+    "artifacts": [
+      "verilog_path"
+    ]
+  },
+  "sta-exit": {
+    "runner_exit_code": 1,
+    "sta_exit_code": {
+      "slow_1p08V_125C": 1,
+      "typ_1p20V_25C": 1,
+      "fast_1p32V_m40C": 1
+    },
+    "failed_gates": [
+      "spef_written",
+      "sta.fast_1p32V_m40C",
+      "sta.slow_1p08V_125C",
+      "sta.typ_1p20V_25C"
+    ],
+    "gate_count": 22,
+    "artifacts": [
+      "def_path",
+      "gds_path",
+      "verilog_path"
+    ]
+  },
+  "sta-section": {
+    "runner_exit_code": 1,
+    "sta_exit_code": {
+      "slow_1p08V_125C": 0,
+      "typ_1p20V_25C": 0,
+      "fast_1p32V_m40C": 0
+    },
+    "failed_gates": [
+      "sta.fast_1p32V_m40C",
+      "sta.slow_1p08V_125C",
+      "sta.typ_1p20V_25C"
+    ],
+    "gate_count": 22,
+    "artifacts": [
+      "def_path",
+      "gds_path",
+      "spef_path",
+      "verilog_path"
+    ]
+  },
+  "ok": {
+    "runner_exit_code": 0,
+    "sta_exit_code": {
+      "slow_1p08V_125C": 0,
+      "typ_1p20V_25C": 0,
+      "fast_1p32V_m40C": 0
+    },
+    "failed_gates": [],
+    "gate_count": 22,
+    "artifacts": [
+      "def_path",
+      "gds_path",
+      "spef_path",
+      "verilog_path"
+    ]
+  }
+}
