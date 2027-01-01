@@ -199,8 +199,16 @@ def special_nets(def_path):
     return found
 
 
+def sta_ok(code, log, cells):
+    """A session passes if it exited 0, reported every section and reached its last line."""
+    lines = log.read_text(errors="replace").split("\n") if log.is_file() else []
+    last = next((line.strip() for line in reversed(lines) if line.strip()), None)
+    return (code == 0 and last == f"Timing reports complete for {cells}"
+            and not any("SECTION ERROR" in line for line in lines))
+
+
 def gates(report, stage):
-    """Every pass condition read from the klt response; False or None fails."""
+    """Every pass condition; False or None fails. Checks made after klt start as False."""
     power = report.get("power") or {}
     placed, pins = power.get("placed") or {}, power.get("macro_pg_pins") or {}
     checks = {
@@ -223,6 +231,12 @@ def gates(report, stage):
             "power.placed.fillers_positive": (placed.get("fillers") or 0) > 0,
             "power.macro_pg_pins.status_measured": pins.get("status") == "measured",
             "power.macro_pg_pins.untouched_empty": pins.get("untouched") == [],
+            # main() sets these from files that a failed step may not have written.
+            "final_gds_has_both_sram_layouts": False,
+            "sram_supply_figures_reached": False,
+            "sram_supply_open_control_fails": False,
+            "spef_written": False,
+            **{f"sta.{cells}": False for cells in CORNERS},
         })
     return checks
 
@@ -312,7 +326,6 @@ def main():
                                 str(work / ref / SRAM / "gds" / f"{MACRO}.gds"), str(final), MACRO, TOP],
                                capture_output=True, text=True, check=False)
         (evidence / "merge-sram.log").write_text(merge.stdout + merge.stderr)
-        summary["gates"]["final_gds_has_both_sram_layouts"] = False
         if merge.returncode == 0:
             summary["sram_layout"] = json.loads(merge.stdout)
             summary["gates"]["final_gds_has_both_sram_layouts"] = summary["sram_layout"]["instances"] == len(BANKS)
@@ -344,8 +357,10 @@ def main():
             status = run(["openroad", "-no_init", "-exit", *sta_threads, f"evidence/timing/{cells}.tcl"],
                          timing / f"{cells}.log", cwd=work)
             summary.setdefault("sta_exit_code", {})[cells] = status
+            summary["gates"][f"sta.{cells}"] = sta_ok(status, timing / f"{cells}.log", cells)
         if (work / spef).is_file():
             artifacts["spef_path"] = work / spef
+            summary["gates"]["spef_written"] = (work / spef).stat().st_size > 0
     summary["artifacts"] = {}
     for key, path in artifacts.items():
         packed = evidence / (path.name + ".gz")

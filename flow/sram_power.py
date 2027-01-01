@@ -86,8 +86,9 @@ def read_def(path, macro):
                     x2 = x if end[1] == "*" else int(end[1])
                     y2 = y if end[2] == "*" else int(end[2])
                     half = width / 2
-                    box = (min(x, x2) - half * (y == y2 and 0 or 1), min(y, y2) - half * (x == x2 and 0 or 1),
-                           max(x, x2) + half * (y == y2 and 0 or 1), max(y, y2) + half * (x == x2 and 0 or 1))
+                    # A special wire ends flush at its points, so only its width is added.
+                    grow_x, grow_y = 0 if y == y2 else half, 0 if x == x2 else half
+                    box = (min(x, x2) - grow_x, min(y, y2) - grow_y, max(x, x2) + grow_x, max(y, y2) + grow_y)
                     shapes.append((net, layer, tuple(v / dbu for v in box), number))
                 elif rest.split() and rest.split()[0] in vias:
                     for via_layer, (half_x, half_y) in vias[rest.split()[0]].items():
