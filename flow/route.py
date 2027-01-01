@@ -276,7 +276,10 @@ def main():
     summary["route"] = {key: report.get(key) for key in (
         "status", "stage_reached", "route_drc_violation_count", "antenna_violation_count",
         "die_area_um2", "core_area_um2", "utilization_pct", "wirelength_um", "warnings", "error")}
-    summary["route"]["completeness"] = (report.get("congestion") or {}).get("completeness")
+    complete = (report.get("congestion") or {}).get("completeness") or {}
+    audit = complete.get("pin_connectivity") or {}
+    summary["route"]["completeness"] = {key: complete.get(key) for key in (
+        "signal_net_count", "unrouted_net_count", "abutted_net_count", "partially_routed_net_count")}
     summary["route"]["detailed_route"] = (report.get("congestion") or {}).get("detailed_route")
     # Checks the run did not make. No density fill is inserted, so the
     # extracted parasitics behind the timing reports exclude fill.
@@ -284,6 +287,11 @@ def main():
         "lef_rule_coverage": report.get("lef_rule_coverage"), "coverage": report.get("coverage"),
         "min_area_repair": report.get("min_area_repair"),
         "macro_pg_pins": (report.get("power") or {}).get("macro_pg_pins"),
+        # "unchecked" means the pin audit could not compare every net; the
+        # response lists the unresolved terminals.
+        "pin_connectivity": {"status": audit.get("status"), "reason": audit.get("reason"),
+                             "checked_net_count": audit.get("checked_net_count"),
+                             "unresolved_net_count": len(audit.get("unresolved_nets") or [])},
     }
     summary["parasitics_include_fill"] = False
     summary["elapsed_seconds"] = round(time.monotonic() - start, 2)
