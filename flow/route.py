@@ -173,7 +173,7 @@ def request(ref, stage, threads):
         # run still ends with a DEF, a violation count and timing to record.
         "placement_density": 0.5, "route_detailed_iterations": 10,
         "threads": threads, "seed": 1, "target_stage": stage,
-        "outputs": {"dir": "par"},
+        "outputs": {"dir": "par"}, "portable_paths": True,
     }
 
 
