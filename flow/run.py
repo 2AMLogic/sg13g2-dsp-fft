@@ -66,8 +66,16 @@ def stage_views(work, pdk_root):
 
 def synthesize(work, sources, sram, lef):
     pin = check_klt()
+    # Remove unused frontend temporaries (e.g. FIR loop counters) before
+    # requesting one physical flip-flop per independently stored RTL bit.
+    equiv.yosys(work, "elaborate", [f"read_liberty -lib {sram}",
+                                    "read_verilog -sv " + " ".join(sources),
+                                    "hierarchy -check -top dsp_chain", "proc", "opt",
+                                    "memory", "opt", "check -assert -noinit",
+                                    "write_verilog -noattr elaborated.v"])
     request = {
-        "sources": sources, "hdl_toplevel": "dsp_chain",
+        "sources": ["elaborated.v"], "hdl_toplevel": "dsp_chain",
+        "synthesis": {"preserve_state": True},
         "pdk": {"cell_library": "sg13g2_stdcell", "corner": CORNER},
         "constraints": {"clock_period_ns": 10},
         "macros": [{"lef": lef, "lib": {CORNER: sram}}],
@@ -80,7 +88,8 @@ def synthesize(work, sources, sram, lef):
     report = json.loads((work / "synthesis.json").read_text())
     if (report["status"] != "ok" or report["structural"]["has_critical"]
             or report["macro_instance_counts_by_type"] != {MACRO: 2}
-            or report["sources_unused"] or report["provenance"]["klt_git_commit"] != pin):
+            or report["sources_unused"] or report["provenance"]["klt_git_commit"] != pin
+            or report["synthesis"].get("preserve_state") is not True):
         raise ValueError("synthesis failed inventory, source or tool pin check; see synthesis.json")
     run = work / ".klt/synthesize" / report["run_id"]
     shutil.copyfile(run / "dsp_chain_synth.v", work / "dsp_chain.v")
@@ -158,6 +167,7 @@ def main():
         "area_per_sram_um2": round(float(width) * float(height), 6),
     }
     if synthesis:
+        summary["elaborated_sha256"] = sha(work / "elaborated.v")
         summary["tools"].update({k: synthesis["provenance"][k] for k in
                                  ("klt_version", "klt_git_commit", "klayout_version")})
     flops = stats["num_cells_by_type"]["sg13g2_dfrbpq_1"]

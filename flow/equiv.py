@@ -27,7 +27,8 @@ def lower_rtl(work, sources, sram):
     yosys(work, "gold", [
         f"read_liberty -lib {sram}", "read_verilog -sv " + " ".join(sources),
         "hierarchy -check -top dsp_chain", "proc", "opt", "memory", "opt",
-        "alumacc", "techmap", "opt", "dffunmap", "flatten -noscopeinfo",
+        "alumacc", "techmap", "dffunmap", "setattr -set keep 1 t:$_DFF*",
+        "opt_expr", "opt_clean", "flatten -noscopeinfo",
         "check -assert -noinit", "write_json gold.json",
     ])
 
@@ -98,9 +99,8 @@ class Cut:
             vectors.extend(cell["connections"].values())
         return 1 + max(b for bits in vectors for b in bits if isinstance(b, int))
 
-    def inputs(self, aliases, allow_undef):
-        # Apply the proven-state relation to every fanout. Each RTL don't-care
-        # literal gets a *different* free PI, universally quantified by CEC.
+    def free_undef(self, allow_undef):
+        # Each RTL don't-care literal gets a different universally quantified PI.
         start = self.next_id()
         fresh = start
         nets = [p["bits"] for p in self.ports.values() if p["direction"] == "output"]
@@ -111,8 +111,6 @@ class Cut:
                 if bit == "x" and allow_undef:
                     bits[i] = fresh
                     fresh += 1
-                elif bit in aliases:
-                    bits[i] = aliases[bit]
                 else:
                     require(isinstance(bit, int) or bit in ("0", "1"), f"unexpected bit {bit}")
         return list(range(start, fresh))
@@ -147,38 +145,22 @@ class Cut:
 
 def pair_state(gold, gate, work, name):
     gate_names = {alias: q for q, names in gate.names.items() for alias in names}
-    groups = defaultdict(list)
-    for q in gold.flops:
-        matches = {gate_names[n] for n in gold.names[q] if n in gate_names}
-        require(len(matches) == 1, f"missing or ambiguous gate register for {gold.names[q]}")
-        groups[matches.pop()].append(q)
-    require(groups.keys() == gate.flops.keys(), "gate state lacks RTL correspondence")
-
-    gq, tq, gd, td = [], [], [], []
-    aliases = {}
-    joins = []
+    gate_q = []
     with gzip.open(work / f"{name}-state.tsv.gz", "wt") as output:
         writer = csv.writer(output, delimiter="\t", lineterminator="\n")
-        writer.writerow(["Q input bit", "D compare bit", "RTL signal", "bit", "mapped flop (Liberty Q)"])
-        for tq_bit, bits in groups.items():
-            tq.append(tq_bit)
-            gq.append(bits[0])
-            correspondences = []
-            for bit in bits:
-                signal, index = min(gold.names[bit] & gate.names[tq_bit])
-                d_gate, cell = gate.flops[tq_bit]
-                writer.writerow([len(tq) - 1, len(gd), signal, index, cell])
-                correspondences.append(f"{signal}[{index}]")
-                gd.append(gold.flops[bit][0])
-                td.append(d_gate)
-                if bit != bits[0]:
-                    aliases[bit] = bits[0]
-            if len(bits) > 1:
-                joins.append(correspondences)
-    for side, q, d in [(gold, gq, gd), (gate, tq, td)]:
+        writer.writerow(["Q/D bit", "RTL signal", "bit", "mapped flop (Liberty Q)"])
+        for i, q in enumerate(gold.flops):
+            matches = {gate_names[n] for n in gold.names[q] if n in gate_names}
+            require(len(matches) == 1, f"missing or ambiguous gate register for {gold.names[q]}")
+            mapped, = matches
+            gate_q.append(mapped)
+            signal, bit = min(gold.names[q] & gate.names[mapped])
+            writer.writerow([i, signal, bit, gate.flops[mapped][1]])
+    require(len(gate_q) == len(gate.flops) and set(gate_q) == gate.flops.keys(),
+            "register correspondence must be one-to-one and cover all stored bits")
+    for side, q in [(gold, list(gold.flops)), (gate, gate_q)]:
         side.add_port("Q", "input", q)
-        side.add_port("D", "output", d)
-    return aliases, joins
+        side.add_port("D", "output", [side.flops[b][0] for b in q])
 
 
 def prove(work, std, sram, netlist, expected_flops):
@@ -199,9 +181,9 @@ def prove(work, std, sram, netlist, expected_flops):
     require(list(gold.external.items()) == list(gate.external.items()) and gold.pins == gate.pins,
             "external or macro interfaces differ")
     require(len(gate.flops) == expected_flops > 0, "mapped storage count changed in preparation")
-    aliases, joins = pair_state(gold, gate, work, name)
-    undefs = gold.inputs(aliases, allow_undef=True)
-    gate.inputs({}, allow_undef=False)
+    pair_state(gold, gate, work, name)
+    undefs = gold.free_undef(allow_undef=True)
+    gate.free_undef(allow_undef=False)
     if undefs:
         gold.add_port("gold_undef", "input", undefs)
         first = gate.next_id()
@@ -224,7 +206,7 @@ def prove(work, std, sram, netlist, expected_flops):
                 f"missing functional mismatch at bank 1 BIST enable: {log}")
         verdict = {"status": "counterexample", "violated": gate_symbols["o" + match[1]]}
     return dict(verdict, abc=cmd, rtl_state_bits=len(gold.flops), mapped_flops=len(gate.flops),
-                joined_rtl_bits=joins, external_ports=gold.external, macro_instances=BANKS,
+                register_map="bijective", external_ports=gold.external, macro_instances=BANKS,
                 macro_ports_per_instance=gold.pins, rtl_dont_care_inputs=len(undefs),
                 symbolic_inputs=sum(k.startswith("i") for k in gold_symbols),
                 compared_outputs=sum(k.startswith("o") for k in gold_symbols),
