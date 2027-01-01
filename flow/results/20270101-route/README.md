@@ -181,8 +181,8 @@ Review of the runs above found two faults in the checks, both fixed in commit
 `222ad7cedc00879646b0bec62b18ffe585bc6f0b`:
 
 - `sram_power.py` extended every supply wire by half its width along its
-  length, so a 1.2 µm strap ending up to 0.6 µm short of a pin counted as
-  touching it.
+  length, so a 1.2 µm strap ending less than 0.6 µm short of a pin counted
+  as touching it.
 - `route.py` recorded the exit codes of the timing sessions without gating
   them, and dropped the SRAM layout, supply and timing checks when their
   input file was missing.
@@ -249,9 +249,9 @@ instance paths. Its `summary.json` predates the later reporting changes, so
 derive the gates from `par-response.json`. That commit also has both faults
 described in the [recheck](#recheck-with-the-corrected-audit-and-gates). Do
 not use the supply audit in its summary: run the current `sram_power.py` on
-its routed DEF, with and without `--open`. Check each timing log for exit
-code 0, no `SECTION ERROR` and the final `Timing reports complete` line.
-Collect it with
+its routed DEF, with and without `--open`. Require 0 for every corner under
+`sta_exit_code` in the summary, and check that each timing log has no
+`SECTION ERROR` and ends with `Timing reports complete`. Collect it with
 
 ```sh
 python3 ../2am/infra/aws/repo-script-submit.py \
