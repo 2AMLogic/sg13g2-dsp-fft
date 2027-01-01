@@ -178,7 +178,7 @@ def request(ref, stage, threads):
 
 
 def special_nets(def_path):
-    """Count SPECIALNETS rails, straps and vias per supply, by layer."""
+    """Per supply in SPECIALNETS: bound pins, wire segments by layer and shape, vias by lower layer."""
     found, net, inside = {}, None, False
     with open(def_path) as stream:
         for line in stream:
@@ -189,13 +189,13 @@ def special_nets(def_path):
             elif inside:
                 name = re.match(r"\s*- (\S+)", line)
                 if name:
-                    net = found.setdefault(name[1], {"pins": [], "segments": {}, "vias": 0})
-                    net["pins"] += re.findall(r"\( \* (\S+) \)", line)
-                wire = re.search(r"(?:ROUTED|NEW) (\S+) \d+ \+ SHAPE (\w+)", line)
+                    net = found.setdefault(name[1], {"pins": [], "wires": {}, "vias": {}})
+                    net["pins"] += sorted(set(re.findall(r"\( \* (\S+) \)", line)))
+                wire = re.search(r"(?:ROUTED|NEW) (\S+) \d+ \+ SHAPE (\w+) \( \S+ \S+ \) (\(|\S+)", line)
                 if net and wire:
-                    kind = f"{wire[1]}:{wire[2]}"
-                    net["segments"][kind] = net["segments"].get(kind, 0) + 1
-                    net["vias"] += bool(re.search(r"\) \S*[Vv]ia\S*", line))
+                    # A second point is a wire segment; a name is a via placed at the first point.
+                    kind, key = ("wires", f"{wire[1]}:{wire[2]}") if wire[3] == "(" else ("vias", wire[1])
+                    net[kind][key] = net[kind].get(key, 0) + 1
     return found
 
 
