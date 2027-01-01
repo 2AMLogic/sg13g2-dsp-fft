@@ -121,6 +121,10 @@ class Cut:
                 "symbolic inputs must be independent wires")
         path = work / f"{side}-cut.json"
         path.write_text(json.dumps({"modules": {"dsp_chain": self.top}}, separators=(",", ":")))
+        # Yosys now reads the serialized graph. Release the Python cells and
+        # aliases before also allocating the native graph for the same logic.
+        self.cells.clear()
+        self.names.clear()
         yosys(work, f"{side}-aig", [f"read_json {path.name}", "hierarchy -check -top dsp_chain",
                                    "check -assert", "aigmap", "check -assert",
                                    f"write_aiger -symbols {side}.aig"])
