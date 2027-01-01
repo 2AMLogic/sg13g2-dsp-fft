@@ -208,7 +208,7 @@ def sta_ok(code, log, cells):
 
 
 def gates(report, stage):
-    """Every pass condition; False or None fails. Checks made after klt start as False."""
+    """Every pass condition; False or None fails. Checks made after klt are False until they pass."""
     power = report.get("power") or {}
     placed, pins = power.get("placed") or {}, power.get("macro_pg_pins") or {}
     checks = {

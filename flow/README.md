@@ -187,12 +187,16 @@ the horizontal Metal5 straps.
 `sram_power.py` reads the DEF and the SRAM LEF. It requires every Metal4
 figure of all six supply pins to be overlapped by special-net wiring of its
 own net and by none of the other supply. As a control it deletes the wiring
-on bank 0's `VDDARRAY!` and must then fail. It checks geometry at the pins
-only. Continuity to the supplies is the LVS and ERC check in #20.
+on bank 0's `VDDARRAY!` and must then fail. A wire counts only up to its
+end points: `test_route.py` holds straps that stop 1 nm to 0.7 µm short of a
+pin, and the audit must fail on each. It checks geometry at the pins only.
+Continuity to the supplies is the LVS and ERC check in #20.
 
 ### Gates
 
-`summary.json` records each of these as true or false.
+`summary.json` records each of these as true or false. On a route, every
+check made after klt is recorded as false until it passes, so a step that
+fails or writes no file fails its gate.
 
 | Gate | Source |
 |---|---|
@@ -205,6 +209,15 @@ only. Continuity to the supplies is the LVS and ERC check in #20.
 | `power.macro_pg_pins.status: "measured"` with `untouched: []` | klt response |
 | every SRAM supply figure reached, and the open control fails | `sram_power.py` on the routed DEF |
 | both SRAM instances resolve to the PDK layout | `merge_sram.py` |
+| `spef_written`: the extraction wrote a SPEF that is not empty | run directory |
+| `sta.<corner>`, one per corner: the session exited 0, no report section failed and the log ends with `Timing reports complete` | `evidence/timing/<corner>.log` |
+
+**Timing violations are recorded but do not fail the run.** The `sta` gates
+require complete reports at all three corners, not positive slack, because a
+timing miss at 10.0 ns is a result to record. A run that passes its gates has
+therefore not met timing. The [target specification](../spec/target-spec.md#timing)
+requires nonnegative slack, zero total negative slack and zero electrical
+violations, and the logs have to be read against it.
 
 `power.row_rail.emitted` is not a gate. `summary.json` also copies the
 `SPECIALNETS` rail, strap and via counts per supply from the routed DEF, and
@@ -302,6 +315,16 @@ PATH="$PWD/flow/build/klt-env/bin:$PATH" python3 flow/route.py flow/build/smoke 
 
 The [2027-01-01 route record](results/20270101-route/README.md) holds the
 results so far.
+
+### Tests of the gates
+
+```sh
+python3 flow/test_route.py
+```
+
+These tests need no EDA tool or PDK. They check that the supply audit fails
+on a short strap, a crossed supply and an opened pin, and that the timing and
+file gates fail on a failed, incomplete or missing result.
 
 ## Structural power delivery (T1 item 11)
 
