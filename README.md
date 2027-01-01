@@ -68,13 +68,9 @@ ratified), is
 | Physical signoff | DRC clean, gate-level LVS match including power connectivity, `klt erc` single supply island, post-route gate-level netlist equivalence | — |
 | AREA | Deferred; no bound until a placed layout exists ([`spec/target-spec.md`](spec/target-spec.md#area)) | — |
 
-Issue #1 takes this target spec through review. A separate EE reviewer and a
-separate market reviewer, neither the author of the PR or of the design, read
-centrally pinned instructions and record their reviews against the PR's current
-head; once every review that applies approves that head, the PR merges without
-prior operator sign-off (the operator holds a 24-hour post-merge veto, and
-nothing posts `2am/ratification` here). The review instructions are not stored
-in this repo, and a new push to the PR starts the reviews over.
+See the [ratification policy](CLAUDE.md) for the current review process.
+[PR #5](https://github.com/2AMLogic/sg13g2-dsp-fft/pull/5) records the
+completed review of the first target specification.
 
 ## Repo layout
 
