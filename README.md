@@ -32,11 +32,11 @@ Design stage: spec
      — describing what this repo has produced and recorded evidence for, never
      what it is aiming at. One token; not a range, not a hedge, not prose. -->
 
-The project is in the specification phase. DR-0001 records streaming simulation
-and reduced synthesis and signoff experiments. The integrated SG13G2 RTL, flow,
-and layout are still to be built.
+The integrated FIR → FFT RTL with its SRAM reorder buffer is in [`rtl/`](rtl/)
+and verified in zero-delay simulation ([`verification/`](verification/)). The
+synthesis and place-and-route flow and the layout are still to be built.
 
-- **Pinned RTL and scaling schedule.** Reuses the 256-point streaming FFT RTL and operator-selected growth/scaling schedule from [`sky130-dsp-fft`](https://github.com/2AMLogic/sky130-dsp-fft) by pinned commit. The 32-tap FIR still needs implementation. [DR-0001](spec/decision-records/DR-0001-target-spec.md) includes its model and streaming simulation fixture.
+- **Pinned RTL and scaling schedule.** Reuses the 256-point streaming FFT RTL and operator-selected growth/scaling schedule from [`sky130-dsp-fft`](https://github.com/2AMLogic/sky130-dsp-fft) by pinned commit. The 32-tap FIR is [`rtl/fir32.sv`](rtl/fir32.sv); [DR-0001](spec/decision-records/DR-0001-target-spec.md) records its reference model.
 - **SG13G2 PDN and delay-line storage.** Establish `sg13g2_stdcell` PDN strap geometry in `flow/` (issue #3). The storage baseline in [`spec/target-spec.md`](spec/target-spec.md) is PDK SRAM for the FFT reorder buffer and flip-flops elsewhere.
 
 ## Built agent-native
