@@ -47,12 +47,22 @@
     "                         (klayout-tools' own pyproject.toml pins a",
     "                         floor of its own; recorded here so a drift",
     "                         in *this* repo's pin is visible next to",
-    "                         klt's)."
+    "                         klt's).",
+    "",
+    "Issue #13, 2027-01-01: verified synthesize at the existing v0.10.16",
+    "pin for the integrated SG13G2 mapping with two Liberty SRAM macros.",
+    "",
+    "Issue #13, 2027-01-01: pin 0a912b9a for synthesis.preserve_state.",
+    "The default mapper merged uninitialized register bits. Preserving",
+    "state after RTL elaboration allows a bijective transition proof.",
+    "Use the pin's klt version --require to check commands and commit."
   ],
-  "klt_install": "git+https://github.com/2AMLogic/klayout-tools@377a371962bfb448fdf6ff67c444ed79983102dc",
+  "klt_install": "git+https://github.com/2AMLogic/klayout-tools@0a912b9a152e0dcf5902f8574f8946d224d39102",
   "klt_required_commands": [
-    "drc"
+    "drc",
+    "synthesize",
+    "version"
   ],
-  "klt_last_verified_commit": "377a371962bfb448fdf6ff67c444ed79983102dc",
+  "klt_last_verified_commit": "0a912b9a152e0dcf5902f8574f8946d224d39102",
   "klayout_package_min": "klayout>=0.30"
 }

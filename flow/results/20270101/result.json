@@ -1,0 +1,385 @@
+{
+  "repository": "2a1197417795eeead077944f70835c0482c1a0b2",
+  "rtl_tree": "7277d7a5a552f94e594d9a98b4a539f803ba22df",
+  "upstream": "8f494934badf32b5900df83c4e80617b8ca66405",
+  "pdk": "e73adb4045731ddec21634146d536380057f6a26",
+  "view_sha256": {
+    "sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p08V_125C.lib": "1ac6a0301184b3a8aa1a4a01910967f624c8e869517777f529985f11f04588c3",
+    "sg13g2_sram/lib/RM_IHPSG13_1P_256x48_c2_bm_bist_slow_1p08V_125C.lib": "357710ff1d4cb5d0f84264a7d07d3473ee584441cab363314cf70529912028e4",
+    "sg13g2_sram/lef/RM_IHPSG13_1P_256x48_c2_bm_bist.lef": "5d6da80c6cb9266cdc2810695899a068f93bdfcd819f7cb4bef5320ed0eb2598"
+  },
+  "corner": "slow_1p08V_125C",
+  "source_sha256": {
+    "rtl/fft_cmul.v": "5be282303c7ef5a33d54b7a7351232721956c723e7ce76213e18b375f4d50808",
+    "rtl/fft_rnd.v": "d1a4dca6e7a5d16d72bcb8f0bb4f960e6c92c6191e87d29062a1e502079df76b",
+    "rtl/fft_sdf_stage.v": "367cca8e1b8048fb7bb5c84fa6930333cdde280a05cb1daf2a46c553d68f3be6",
+    "rtl/fft_twrom.v": "75419f353a58db194e8546a82dbf976c63fb2c4ef024164128bf3daccb4c73cf",
+    "rtl/fft256.v": "ffeae468e9517c8160f91777dbf5151f716b6032b0c8daf3ec2558e30fd6f9be",
+    "rtl/fft256_stream.sv": "e8f10bfa52f6e3be42ef3f487b1c985e6c0c4ee4272c5016ba70468b81767979",
+    "rtl/fft_reorder_sram.sv": "8dd5cad2a0b40a22bcab905d2c257c0028d348f949632459a2a4ea34b75d7a49",
+    "rtl/fir32.sv": "feceeddf928c03a02ace3e5d19546ec2163dc7f12dcfe5cfc3f37ea66b850102",
+    "rtl/dsp_chain.sv": "5ed095eeedf50fb5a818de83b906f0eb87533a497e7c26410de9323e8d3ebceb"
+  },
+  "tools": {
+    "python": "3.12.3",
+    "yosys": "Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Release, GNU /usr/bin/c++ 13.3.0)",
+    "abc": "UC Berkeley, ABC 1.01 (compiled Dec 29 2026 16:11:28)",
+    "abc_binary_sha256": "0149d7ff67f6b7b2cdca2be326e96d07f4d8f4cb6b77eacdcb461065528ec493",
+    "klt_version": "0.10.18.dev88+g0a912b9a152e",
+    "klt_git_commit": "0a912b9a152e0dcf5902f8574f8946d224d39102",
+    "klayout_version": "0.30.14"
+  },
+  "netlist_sha256": "4a9e832eef8acb2c8d95a768c201919c8bf304565ddd0499fe4a65f0d1352804",
+  "instance_counts": {
+    "RM_IHPSG13_1P_256x48_c2_bm_bist": 2,
+    "sg13g2_a21o_1": 5517,
+    "sg13g2_a21oi_1": 11558,
+    "sg13g2_a221oi_1": 183,
+    "sg13g2_a22oi_1": 2783,
+    "sg13g2_and2_1": 4942,
+    "sg13g2_and3_1": 406,
+    "sg13g2_and4_1": 271,
+    "sg13g2_buf_1": 7055,
+    "sg13g2_dfrbpq_1": 17687,
+    "sg13g2_inv_1": 7569,
+    "sg13g2_mux2_1": 11386,
+    "sg13g2_nand2_1": 29196,
+    "sg13g2_nand2b_1": 8813,
+    "sg13g2_nand3_1": 7512,
+    "sg13g2_nand3b_1": 185,
+    "sg13g2_nand4_1": 601,
+    "sg13g2_nor2_1": 12019,
+    "sg13g2_nor2b_1": 5457,
+    "sg13g2_nor3_1": 2237,
+    "sg13g2_nor4_1": 89,
+    "sg13g2_o21ai_1": 14308,
+    "sg13g2_or2_1": 5109,
+    "sg13g2_or3_1": 2769,
+    "sg13g2_or4_1": 5,
+    "sg13g2_tiehi": 17785,
+    "sg13g2_tielo": 259,
+    "sg13g2_xnor2_1": 24248,
+    "sg13g2_xor2_1": 17471
+  },
+  "stdcell_count": 217420,
+  "stdcell_area_um2": 2901942.3258,
+  "sram_size_um": [
+    596.48,
+    118.78
+  ],
+  "area_per_sram_um2": 70849.8944,
+  "elaborated_sha256": "048aa1eb5e9a5374e48eed785edad21044df3df66fb030acc3d9398f551fc288",
+  "nominal": {
+    "status": "equivalent",
+    "unproven": 0,
+    "unmatched": 0,
+    "abc": "&r gold.aig; &cec -T 1800 nominal.aig",
+    "rtl_state_bits": 17687,
+    "mapped_flops": 17687,
+    "register_map": "bijective",
+    "external_ports": {
+      "clk": [
+        "input",
+        1
+      ],
+      "rst": [
+        "input",
+        1
+      ],
+      "in_valid": [
+        "input",
+        1
+      ],
+      "in_ready": [
+        "output",
+        1
+      ],
+      "in_re": [
+        "input",
+        16
+      ],
+      "in_im": [
+        "input",
+        16
+      ],
+      "out_valid": [
+        "output",
+        1
+      ],
+      "out_ready": [
+        "input",
+        1
+      ],
+      "out_re": [
+        "output",
+        20
+      ],
+      "out_im": [
+        "output",
+        20
+      ],
+      "out_first": [
+        "output",
+        1
+      ],
+      "out_last": [
+        "output",
+        1
+      ],
+      "cfg_we": [
+        "input",
+        1
+      ],
+      "cfg_addr": [
+        "input",
+        6
+      ],
+      "cfg_wdata": [
+        "input",
+        16
+      ],
+      "cfg_rdata": [
+        "output",
+        16
+      ]
+    },
+    "macro_instances": [
+      "u_fft.u_core.u_ro.g_bank[0].u_ram",
+      "u_fft.u_core.u_ro.g_bank[1].u_ram"
+    ],
+    "macro_ports_per_instance": {
+      "A_DLY": [
+        "input",
+        1
+      ],
+      "A_ADDR": [
+        "input",
+        8
+      ],
+      "A_WEN": [
+        "input",
+        1
+      ],
+      "A_REN": [
+        "input",
+        1
+      ],
+      "A_MEN": [
+        "input",
+        1
+      ],
+      "A_BM": [
+        "input",
+        48
+      ],
+      "A_CLK": [
+        "input",
+        1
+      ],
+      "A_DIN": [
+        "input",
+        48
+      ],
+      "A_BIST_EN": [
+        "input",
+        1
+      ],
+      "A_BIST_ADDR": [
+        "input",
+        8
+      ],
+      "A_BIST_WEN": [
+        "input",
+        1
+      ],
+      "A_BIST_REN": [
+        "input",
+        1
+      ],
+      "A_BIST_MEN": [
+        "input",
+        1
+      ],
+      "A_BIST_BM": [
+        "input",
+        48
+      ],
+      "A_BIST_CLK": [
+        "input",
+        1
+      ],
+      "A_BIST_DIN": [
+        "input",
+        48
+      ],
+      "A_DOUT": [
+        "output",
+        48
+      ]
+    },
+    "rtl_dont_care_inputs": 1103,
+    "symbolic_inputs": 18945,
+    "compared_outputs": 18183,
+    "elapsed_seconds": 123.24
+  },
+  "change": {
+    "instance": "u_fft.u_core.u_ro.g_bank[1].u_ram",
+    "pin": "A_BIST_EN",
+    "old": "_119_",
+    "new": "1'b1"
+  },
+  "mutant_sha256": "8b657fd0bfe62c9d278292aaa694560c16136f85f90d13de43242a09031dedcf",
+  "mutation": {
+    "status": "counterexample",
+    "violated": "bank1_A_BIST_EN",
+    "abc": "&r gold.aig; &cec -T 1800 mutation.aig",
+    "rtl_state_bits": 17687,
+    "mapped_flops": 17687,
+    "register_map": "bijective",
+    "external_ports": {
+      "clk": [
+        "input",
+        1
+      ],
+      "rst": [
+        "input",
+        1
+      ],
+      "in_valid": [
+        "input",
+        1
+      ],
+      "in_ready": [
+        "output",
+        1
+      ],
+      "in_re": [
+        "input",
+        16
+      ],
+      "in_im": [
+        "input",
+        16
+      ],
+      "out_valid": [
+        "output",
+        1
+      ],
+      "out_ready": [
+        "input",
+        1
+      ],
+      "out_re": [
+        "output",
+        20
+      ],
+      "out_im": [
+        "output",
+        20
+      ],
+      "out_first": [
+        "output",
+        1
+      ],
+      "out_last": [
+        "output",
+        1
+      ],
+      "cfg_we": [
+        "input",
+        1
+      ],
+      "cfg_addr": [
+        "input",
+        6
+      ],
+      "cfg_wdata": [
+        "input",
+        16
+      ],
+      "cfg_rdata": [
+        "output",
+        16
+      ]
+    },
+    "macro_instances": [
+      "u_fft.u_core.u_ro.g_bank[0].u_ram",
+      "u_fft.u_core.u_ro.g_bank[1].u_ram"
+    ],
+    "macro_ports_per_instance": {
+      "A_DLY": [
+        "input",
+        1
+      ],
+      "A_ADDR": [
+        "input",
+        8
+      ],
+      "A_WEN": [
+        "input",
+        1
+      ],
+      "A_REN": [
+        "input",
+        1
+      ],
+      "A_MEN": [
+        "input",
+        1
+      ],
+      "A_BM": [
+        "input",
+        48
+      ],
+      "A_CLK": [
+        "input",
+        1
+      ],
+      "A_DIN": [
+        "input",
+        48
+      ],
+      "A_BIST_EN": [
+        "input",
+        1
+      ],
+      "A_BIST_ADDR": [
+        "input",
+        8
+      ],
+      "A_BIST_WEN": [
+        "input",
+        1
+      ],
+      "A_BIST_REN": [
+        "input",
+        1
+      ],
+      "A_BIST_MEN": [
+        "input",
+        1
+      ],
+      "A_BIST_BM": [
+        "input",
+        48
+      ],
+      "A_BIST_CLK": [
+        "input",
+        1
+      ],
+      "A_BIST_DIN": [
+        "input",
+        48
+      ],
+      "A_DOUT": [
+        "output",
+        48
+      ]
+    },
+    "rtl_dont_care_inputs": 1103,
+    "symbolic_inputs": 18945,
+    "compared_outputs": 18183,
+    "elapsed_seconds": 174.06
+  },
+  "elapsed_seconds": 506.06
+}
