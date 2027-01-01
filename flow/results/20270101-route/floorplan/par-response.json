@@ -1,0 +1,598 @@
+{
+  "clock_mode": "ideal",
+  "clock_roots": [
+    {
+      "port": "clk",
+      "period_ns": 10,
+      "clocked_registers": 17689
+    }
+  ],
+  "generated_clocks": [],
+  "timing_coverage": {
+    "unclocked_registers": 0,
+    "corner_sweep_excludes_unclocked_registers": false
+  },
+  "input_transition_ns": 0.05,
+  "output_load_pf": 0.3,
+  "clock_uncertainty": {
+    "applied": true,
+    "setup_ns": 0.2,
+    "hold_ns": 0.05,
+    "clocks": [
+      "clk"
+    ]
+  },
+  "schema_version": 1,
+  "engine": "openroad",
+  "engine_version": "26Q3-1510-g6cb3f2b704",
+  "engine_logs": [
+    {
+      "invocation_id": "3d484513d99a475eb37053c8a6fa2a77",
+      "script_name": "pnr_dsp_chain_floorplan.tcl",
+      "script_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "script_sha256": "f570c4c7e0422ae54e6894dce9846e4a5636b280e6ed36fdd402d2e343a13e26",
+      "metrics_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "argv": [
+        "openroad",
+        "-no_init",
+        "-exit",
+        "-threads",
+        "1",
+        "-metrics",
+        "<external>",
+        "<external>"
+      ],
+      "env_overrides": {
+        "KLT_OPENROAD_INVOCATION_ID": "3d484513d99a475eb37053c8a6fa2a77",
+        "KLT_OPENROAD_CIDFILE": "<external>"
+      },
+      "outcome": "exited",
+      "returncode": 0,
+      "container_id": null,
+      "directory": {
+        "path": null,
+        "scope": "external"
+      },
+      "stdout_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "stderr_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "metadata_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "retention_errors": []
+    },
+    {
+      "invocation_id": "7f9f15f5c58c49f3b0b21dace1f85886",
+      "script_name": "pnr_dsp_chain_floorplan_macro_gaps.tcl",
+      "script_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "script_sha256": "fb2b132adaab2667d921b507bcc05d389c695d25905f486904f110222dc41032",
+      "metrics_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "argv": [
+        "openroad",
+        "-no_init",
+        "-exit",
+        "-threads",
+        "1",
+        "-metrics",
+        "<external>",
+        "<external>"
+      ],
+      "env_overrides": {
+        "KLT_OPENROAD_INVOCATION_ID": "7f9f15f5c58c49f3b0b21dace1f85886",
+        "KLT_OPENROAD_CIDFILE": "<external>"
+      },
+      "outcome": "exited",
+      "returncode": 0,
+      "container_id": null,
+      "directory": {
+        "path": null,
+        "scope": "external"
+      },
+      "stdout_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "stderr_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "metadata_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "retention_errors": []
+    }
+  ],
+  "hdl_toplevel": "dsp_chain",
+  "netlist": {
+    "path": null,
+    "scope": "external"
+  },
+  "status": "ok",
+  "stage_reached": "floorplan",
+  "environment": {
+    "threads": 1
+  },
+  "seed": 1,
+  "power_basis": {
+    "activity_source": "engine_default",
+    "activity": null,
+    "duty": null,
+    "parasitics": "estimate_only"
+  },
+  "timing_repair": {
+    "setup_margin_ns": null,
+    "hold_margin_ns": null,
+    "parasitic_basis": null,
+    "corners": null
+  },
+  "applied": {
+    "placement_density": 0.5,
+    "timing_driven_placement": true,
+    "resizer_repair": true,
+    "route_congestion_iterations": null,
+    "route_allow_congestion": false,
+    "route_detailed_iterations": 10,
+    "route_disable_via_gen": false,
+    "antenna_repair_ratio_margin": 0,
+    "signal_layers": "Metal2-TopMetal2",
+    "wire_rc": {
+      "placement": null,
+      "global_routing": null
+    }
+  },
+  "coverage": {
+    "metal_density_fill": {
+      "status": "unsupported",
+      "inserted": false,
+      "reason": "no metal density fill is inserted at any stage; standard-cell gap fillers are not metal fill"
+    },
+    "density_compliance": {
+      "status": "unsupported",
+      "evaluated": false,
+      "reason": "metal density rules are not evaluated by place-and-route; a zero route_drc_violation_count does not imply density compliance"
+    }
+  },
+  "lef_rule_coverage": {
+    "scope": "lef_rule_skips",
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "lef_rule_skip_scan:[\"floorplan\"]"
+    ],
+    "skipped": [],
+    "inapplicable": [],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": [],
+    "skipped_rules": []
+  },
+  "interconnect_corner": "nom",
+  "die_area_um2": 7236560.0,
+  "core_area_um2": 7121800.0,
+  "utilization_pct": 42.7385,
+  "wirelength_um": null,
+  "worst_slack_ns": -0.84312,
+  "total_negative_slack_ns": -10.3005,
+  "fmax_mhz": null,
+  "setup_violation_count": null,
+  "hold_violation_count": null,
+  "nominal_hold_slack_ns": null,
+  "antenna_violation_count": null,
+  "antenna_violations": null,
+  "antenna_violation_entry_count": null,
+  "antenna_report_path": null,
+  "route_drc_violation_count": null,
+  "estimated_power_mw": null,
+  "clock_skew_ns": null,
+  "worst_setup_slack_ns": null,
+  "worst_hold_slack_ns": null,
+  "corners": null,
+  "congestion": null,
+  "max_transition_violation_count": null,
+  "max_capacitance_violation_count": null,
+  "max_transition_violation_count_vs_library": null,
+  "max_capacitance_violation_count_vs_library": null,
+  "library_limit_report_path": null,
+  "timing_status": "constrained",
+  "stages": [
+    {
+      "name": "floorplan",
+      "die_area_um2": 7236560.0,
+      "core_area_um2": 7121800.0,
+      "utilization_pct": 42.7385,
+      "worst_slack_ns": -0.84312,
+      "total_negative_slack_ns": -10.3005,
+      "timing_status": "constrained",
+      "threads": 1,
+      "clock_roots": [
+        {
+          "port": "clk",
+          "period_ns": 10,
+          "clocked_registers": 17689
+        }
+      ],
+      "generated_clocks": [],
+      "unclocked_registers": 0,
+      "clock_mode": "ideal",
+      "macro_pin_tracks": {
+        "status": "measured",
+        "reason": null,
+        "off_track_pin_count": 0,
+        "off_track_macro_count": 0,
+        "macros": [
+          {
+            "instance": "u_fft/u_core/u_ro/g_bank\\[0\\].u_ram",
+            "cell": "RM_IHPSG13_1P_256x48_c2_bm_bist",
+            "status": "measured",
+            "reason": null,
+            "checked_pin_count": 266,
+            "off_track_pin_count": 0,
+            "off_track_pins": [],
+            "on_track_offset_um": [
+              0.0,
+              0.0
+            ],
+            "on_track_origin_um": [
+              690.24,
+              2555.28
+            ]
+          },
+          {
+            "instance": "u_fft/u_core/u_ro/g_bank\\[1\\].u_ram",
+            "cell": "RM_IHPSG13_1P_256x48_c2_bm_bist",
+            "status": "measured",
+            "reason": null,
+            "checked_pin_count": 266,
+            "off_track_pin_count": 0,
+            "off_track_pins": [],
+            "on_track_offset_um": [
+              0.0,
+              0.0
+            ],
+            "on_track_origin_um": [
+              1394.88,
+              2555.28
+            ]
+          }
+        ]
+      },
+      "unconnected_supplies": {
+        "count": 0,
+        "sample": [],
+        "reason": null
+      },
+      "crossed_supplies": {
+        "count": 0,
+        "sample": [],
+        "reason": null
+      },
+      "macro_pin_gaps": {
+        "status": "measured",
+        "reason": null,
+        "undersized_count": 0,
+        "gaps": [
+          {
+            "kind": "die",
+            "direction": "horizontal",
+            "edges": [
+              {
+                "instance": "u_fft/u_core/u_ro/g_bank\\[0\\].u_ram",
+                "side": "south",
+                "pin_count": 266,
+                "connected_pin_count": 266
+              }
+            ],
+            "pin_count": 266,
+            "connected_pin_count": 266,
+            "gap_um": 2555.28,
+            "gcell_count": 354,
+            "tracks": 11918,
+            "tracks_by_layer": {
+              "Metal3": 5716,
+              "Metal5": 5633,
+              "TopMetal2": 569
+            },
+            "pins_exceed_tracks": false
+          },
+          {
+            "kind": "die",
+            "direction": "horizontal",
+            "edges": [
+              {
+                "instance": "u_fft/u_core/u_ro/g_bank\\[1\\].u_ram",
+                "side": "south",
+                "pin_count": 266,
+                "connected_pin_count": 266
+              }
+            ],
+            "pin_count": 266,
+            "connected_pin_count": 266,
+            "gap_um": 2555.28,
+            "gcell_count": 354,
+            "tracks": 11918,
+            "tracks_by_layer": {
+              "Metal3": 5716,
+              "Metal5": 5633,
+              "TopMetal2": 569
+            },
+            "pins_exceed_tracks": false
+          }
+        ]
+      }
+    }
+  ],
+  "macros": [
+    {
+      "instance": "u_fft/u_core/u_ro/g_bank\\[0\\].u_ram",
+      "lef": "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_sram/lef/RM_IHPSG13_1P_256x48_c2_bm_bist.lef",
+      "x_um": 690.24,
+      "y_um": 2555.28,
+      "orientation": "R0",
+      "cell": "RM_IHPSG13_1P_256x48_c2_bm_bist",
+      "lib": {
+        "fast_1p32V_m40C": "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_256x48_c2_bm_bist_fast_1p32V_m55C.lib",
+        "slow_1p08V_125C": "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_256x48_c2_bm_bist_slow_1p08V_125C.lib",
+        "typ_1p20V_25C": "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_256x48_c2_bm_bist_typ_1p20V_25C.lib"
+      },
+      "halo": {
+        "left": 0.0,
+        "bottom": 0.0,
+        "right": 0.0,
+        "top": 0.0
+      },
+      "keepout": {
+        "left": 12.0,
+        "bottom": 12.0,
+        "right": 12.0,
+        "top": 12.0
+      }
+    },
+    {
+      "instance": "u_fft/u_core/u_ro/g_bank\\[1\\].u_ram",
+      "lef": "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_sram/lef/RM_IHPSG13_1P_256x48_c2_bm_bist.lef",
+      "x_um": 1394.88,
+      "y_um": 2555.28,
+      "orientation": "R0",
+      "cell": "RM_IHPSG13_1P_256x48_c2_bm_bist",
+      "lib": {
+        "fast_1p32V_m40C": "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_256x48_c2_bm_bist_fast_1p32V_m55C.lib",
+        "slow_1p08V_125C": "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_256x48_c2_bm_bist_slow_1p08V_125C.lib",
+        "typ_1p20V_25C": "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_256x48_c2_bm_bist_typ_1p20V_25C.lib"
+      },
+      "halo": {
+        "left": 0.0,
+        "bottom": 0.0,
+        "right": 0.0,
+        "top": 0.0
+      },
+      "keepout": {
+        "left": 12.0,
+        "bottom": 12.0,
+        "right": 12.0,
+        "top": 12.0
+      }
+    }
+  ],
+  "def_path": null,
+  "odb_path": null,
+  "odb_content_hash": null,
+  "pins": null,
+  "pin_abutment": null,
+  "instance_groups": null,
+  "unrouted_def_path": null,
+  "gds_path": null,
+  "layer_map": null,
+  "def_net_names": null,
+  "min_area_repair": null,
+  "via_pad_trim": null,
+  "power_stack_repair": null,
+  "m4_grid_repair": null,
+  "pin_conductor": null,
+  "gds_view_rounding": null,
+  "physical_only_well_overlap": null,
+  "gds_dbu_um": null,
+  "verilog_path": null,
+  "spef_sta": null,
+  "power": {
+    "preset": null,
+    "connects_overridden": false,
+    "pdn": true,
+    "global_connect": true,
+    "power_net": "VDD",
+    "ground_net": "VSS",
+    "tapcell_master": null,
+    "tapless": true,
+    "endcap_master": null,
+    "tapcell_distance_um": null,
+    "row_cut_halo_um": null,
+    "filler_masters": [],
+    "straps": [
+      {
+        "layer": "Metal1",
+        "width_um": 0.44,
+        "pitch_um": 7.56,
+        "offset_um": 0.0,
+        "spacing_um": null,
+        "followpins": true,
+        "extend_to_boundary": false
+      },
+      {
+        "layer": "Metal4",
+        "width_um": 1.2,
+        "pitch_um": 75.6,
+        "offset_um": 13.6,
+        "spacing_um": 4.0,
+        "followpins": false,
+        "extend_to_boundary": false
+      },
+      {
+        "layer": "Metal5",
+        "width_um": 1.2,
+        "pitch_um": 37.8,
+        "offset_um": 13.6,
+        "spacing_um": 4.0,
+        "followpins": false,
+        "extend_to_boundary": false
+      },
+      {
+        "layer": "TopMetal1",
+        "width_um": 2.2,
+        "pitch_um": 75.6,
+        "offset_um": 13.6,
+        "spacing_um": 4.0,
+        "followpins": false,
+        "extend_to_boundary": false
+      },
+      {
+        "layer": "TopMetal2",
+        "width_um": 2.2,
+        "pitch_um": 75.6,
+        "offset_um": 13.6,
+        "spacing_um": 4.0,
+        "followpins": false,
+        "extend_to_boundary": false
+      }
+    ],
+    "connects": [
+      {
+        "layers": [
+          "Metal1",
+          "Metal4"
+        ],
+        "max_columns": null,
+        "ongrid": null,
+        "split_cuts": null
+      },
+      {
+        "layers": [
+          "Metal4",
+          "Metal5"
+        ],
+        "max_columns": null,
+        "ongrid": null,
+        "split_cuts": null
+      },
+      {
+        "layers": [
+          "Metal5",
+          "TopMetal1"
+        ],
+        "max_columns": null,
+        "ongrid": null,
+        "split_cuts": null
+      },
+      {
+        "layers": [
+          "TopMetal1",
+          "TopMetal2"
+        ],
+        "max_columns": null,
+        "ongrid": null,
+        "split_cuts": null
+      }
+    ],
+    "global_connections": [
+      {
+        "net_role": "power",
+        "pin_pattern": "^(VDD|VDDARRAY)!$",
+        "inst_pattern": ".*"
+      },
+      {
+        "net_role": "ground",
+        "pin_pattern": "^VSS!$",
+        "inst_pattern": ".*"
+      }
+    ],
+    "unconnected_supplies": {
+      "count": 0,
+      "sample": [],
+      "reason": null
+    },
+    "crossed_supplies": {
+      "count": 0,
+      "sample": [],
+      "reason": null
+    },
+    "row_rail": {
+      "emitted": false,
+      "layer": null,
+      "power_net": null,
+      "ground_net": null,
+      "filler_masters": []
+    },
+    "library_rail_labels": {
+      "VDD": "VDD",
+      "VSS": "VSS"
+    },
+    "placed": {
+      "evidence": "unavailable",
+      "def_path": null,
+      "unavailable_reason": "no DEF is written at the 'floorplan' stage",
+      "status": "unknown",
+      "missing": [],
+      "components": null,
+      "tapcells": null,
+      "endcaps": null,
+      "fillers": null,
+      "special_nets": null,
+      "tapcells_in_blockage": null,
+      "endcaps_in_blockage": null
+    },
+    "split_cuts_drc": null,
+    "macro_pg_pins": {
+      "status": "unmeasured",
+      "reason": "no DEF is written at this stage",
+      "untouched": null,
+      "stubs": []
+    }
+  },
+  "warnings": [
+    "request.power was supplied but what it placed could not be verified (no DEF is written at the 'floorplan' stage). Treat this run's power delivery as unconfirmed.",
+    "macro P/G pin (issue #11122): whether wiring touches the macro supply pins was not measured: no DEF is written at this stage"
+  ],
+  "provenance": {
+    "klt_version": "0.10.18.dev88+g0a912b9a152e",
+    "klt_git_commit": "0a912b9a152e0dcf5902f8574f8946d224d39102",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@0a912b9a152e0dcf5902f8574f8946d224d39102",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "--pdk-root flag",
+      "version": null,
+      "install": null,
+      "store_layout": "flat"
+    },
+    "deck": {
+      "name": "sg13g2_stdcell__slow_1p08V_125C",
+      "content_hash": "sha256:1ac6a0301184b3a8aa1a4a01910967f624c8e869517777f529985f11f04588c3",
+      "released": false,
+      "path": {
+        "path": null,
+        "scope": "external"
+      }
+    },
+    "input": {
+      "content_hash": "sha256:4a9e832eef8acb2c8d95a768c201919c8bf304565ddd0499fe4a65f0d1352804",
+      "role": "netlist"
+    }
+  }
+}

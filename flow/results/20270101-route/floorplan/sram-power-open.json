@@ -1,0 +1,63 @@
+{
+  "macro": "RM_IHPSG13_1P_256x48_c2_bm_bist",
+  "instances": 2,
+  "pins": [
+    {
+      "instance": "u_fft/u_core/u_ro/g_bank\\[0\\].u_ram",
+      "pin": "VDD!",
+      "net": "VDD",
+      "figures": 52,
+      "touched": 52,
+      "contacts": 60,
+      "foreign_contacts": 0
+    },
+    {
+      "instance": "u_fft/u_core/u_ro/g_bank\\[0\\].u_ram",
+      "pin": "VDDARRAY!",
+      "net": "VDD",
+      "figures": 48,
+      "touched": 0,
+      "contacts": 0,
+      "foreign_contacts": 0
+    },
+    {
+      "instance": "u_fft/u_core/u_ro/g_bank\\[0\\].u_ram",
+      "pin": "VSS!",
+      "net": "VSS",
+      "figures": 52,
+      "touched": 52,
+      "contacts": 208,
+      "foreign_contacts": 0
+    },
+    {
+      "instance": "u_fft/u_core/u_ro/g_bank\\[1\\].u_ram",
+      "pin": "VDD!",
+      "net": "VDD",
+      "figures": 52,
+      "touched": 52,
+      "contacts": 60,
+      "foreign_contacts": 0
+    },
+    {
+      "instance": "u_fft/u_core/u_ro/g_bank\\[1\\].u_ram",
+      "pin": "VDDARRAY!",
+      "net": "VDD",
+      "figures": 48,
+      "touched": 48,
+      "contacts": 96,
+      "foreign_contacts": 0
+    },
+    {
+      "instance": "u_fft/u_core/u_ro/g_bank\\[1\\].u_ram",
+      "pin": "VSS!",
+      "net": "VSS",
+      "figures": 52,
+      "touched": 52,
+      "contacts": 208,
+      "foreign_contacts": 0
+    }
+  ],
+  "dropped_def_lines": 96,
+  "opened": "u_fft/u_core/u_ro/g_bank\\[0\\].u_ram:VDDARRAY!",
+  "all_figures_reached": false
+}

@@ -59,7 +59,13 @@
     "",
     "Issue #19, 2027-01-01: flow/route.py requires place-and-route at the",
     "same 0a912b9a pin. No pin change. The floorplan stage ran at this pin",
-    "with the SG13G2 power block and both SRAM macros."
+    "with the SG13G2 power block and both SRAM macros.",
+    "",
+    "Issue #19, 2027-01-01: the pin stays at 0a912b9a. A later klt accepts",
+    "the SRAM GDS in the DEF-to-GDS merge (klayout-tools#12389), which would",
+    "retire flow/merge_sram.py, but a bump needs the synthesis runner",
+    "re-checked. klt d324d083 still reports power.macro_pg_pins unmeasured",
+    "for this SRAM (klayout-tools#11837), so a bump alone does not close it."
   ],
   "klt_install": "git+https://github.com/2AMLogic/klayout-tools@0a912b9a152e0dcf5902f8574f8946d224d39102",
   "klt_required_commands": [

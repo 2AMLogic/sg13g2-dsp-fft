@@ -1,0 +1,31 @@
+klt place-and-route post-route: def_read started (0s total) -- the heartbeat may stay silent until it returns: KLayout calls hold the interpreter lock
+Warning: No mapping for purpose 'BLOCKAGE' - layer is ignored (line=1912130, cell=, file=dsp_chain.def)
+klt place-and-route post-route: def_read finished in 13.9s (14s total)
+klt place-and-route post-route: library_merge started (16s total) -- the heartbeat may stay silent until it returns: KLayout calls hold the interpreter lock
+klt place-and-route post-route: library_merge finished in 1.0s (17s total)
+klt place-and-route post-route: single_pin_nets started (17s total)
+klt place-and-route post-route: single_pin_nets still running (13s in stage, 30s total)
+klt place-and-route post-route: single_pin_nets finished in 22.4s (40s total)
+klt place-and-route post-route: merge_checks started (40s total)
+klt place-and-route post-route: merge_checks finished in 0.2s (40s total)
+klt place-and-route post-route: min_area_repair started (40s total)
+klt place-and-route post-route: min_area_repair finished in 0.0s (40s total)
+klt place-and-route post-route: power_stack_repair started (40s total)
+klt place-and-route post-route: power_stack_repair finished in 0.0s (40s total)
+klt place-and-route post-route: m4_grid_repair started (40s total)
+klt place-and-route post-route: m4_grid_repair finished in 0.0s (40s total)
+klt place-and-route post-route: via_pad_trim started (40s total)
+klt place-and-route post-route: via_pad_trim finished in 0.0s (40s total)
+klt place-and-route post-route: dbu_refine started (40s total) -- the heartbeat may stay silent until it returns: KLayout calls hold the interpreter lock
+klt place-and-route post-route: dbu_refine finished in 0.0s (40s total)
+klt place-and-route post-route: gds_write started (40s total) -- the heartbeat may stay silent until it returns: KLayout calls hold the interpreter lock
+klt place-and-route post-route: gds_write finished in 6.1s (46s total)
+klt place-and-route post-route: pin_connectivity_audit started (46s total)
+klt place-and-route post-route: pin_connectivity_audit reading and extracting the merged GDS: routed_signal_net_count=290, terminal_count=1134
+klt place-and-route post-route: pin_connectivity_audit still running (30s in stage, 76s total)
+klt place-and-route post-route: pin_connectivity_audit probing net terminals: instance_count=1911073
+klt place-and-route post-route: pin_connectivity_audit finished in 58.3s (105s total)
+klt place-and-route post-route: well_overlap_check started (105s total)
+klt place-and-route post-route: well_overlap_check finished in 0.0s (105s total)
+klt: warning: this run's anchor directory is git-ignored (flow/build/smoke5/), so its output paths are reported as {"path": null, "scope": "external"}; the files are still written there, under .klt/<verb>/<run_id>/ or the named outputs.dir
+klt place-and-route: warning: macro P/G pin (issue #11122): whether wiring touches the macro supply pins was not measured: the LEF reader resolved no pin geometry for instance u_fft/u_core/u_ro/g_bank[0].u_ram

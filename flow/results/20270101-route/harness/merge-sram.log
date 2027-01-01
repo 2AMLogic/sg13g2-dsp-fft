@@ -1,0 +1,21 @@
+{
+  "master": "RM_IHPSG13_1P_256x48_c2_bm_bist",
+  "top_cells": [
+    "dsp_chain"
+  ],
+  "instances": 2,
+  "descendant_cells": 137,
+  "empty_descendants": [
+    "RM_IHPSG13_1P_BITKIT_16x2_CORNER",
+    "RM_IHPSG13_1P_BITKIT_16x2_EDGE_TB",
+    "RM_IHPSG13_1P_BITKIT_16x2_LE_con_corner",
+    "RM_IHPSG13_1P_BITKIT_16x2_LE_con_edge_lr"
+  ],
+  "bbox_um": [
+    0.0,
+    -0.225,
+    596.48,
+    118.78
+  ],
+  "matches_pdk_hierarchy": true
+}
