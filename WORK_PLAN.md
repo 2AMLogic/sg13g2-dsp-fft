@@ -7,12 +7,12 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-31T17:18:37Z (snapshot; compare against live labels)_
+_Generated: 2027-01-01T02:33:38Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#5**: spec: propose first target specification (DR-0001) *(held: champion ratification hold)*
+_None._
 
 ## Very Important
 
@@ -24,7 +24,9 @@ _None._
 
 `loom:important`; taken before unlabelled work.
 
-- **#1**: Take the draft target spec through EE and market review
+- **#3**: Establish SG13G2 PDN place-and-route flow and close post-route STA, DRC, LVS, and supply ERC *(held)*
+- **#11**: Implement integrated FFT + FIR RTL with SRAM reorder buffer and produce a verified SG13G2 mapped netlist *(held)*
+- **#13**: Synthesize the integrated FFT + FIR design to SG13G2 and prove RTL-to-netlist equivalence
 
 ## Ready
 
@@ -42,7 +44,7 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#1**: Take the draft target spec through EE and market review
+_None._
 
 ## PRs Awaiting Review
 
@@ -54,19 +56,17 @@ _None._
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides), and PRs marked `*(draft: not queued)*` are drafts the Champion queue skips.
 
-- **#5**: spec: propose first target specification (DR-0001) — closes #1 *(held: champion ratification hold)*
+_None._
 
 ## Proposed
 
 Issues carrying `loom:curated`.
 
-- **#1**: Take the draft target spec through EE and market review *(curated)*
 - **#3**: Establish SG13G2 PDN place-and-route flow and close post-route STA, DRC, LVS, and supply ERC *(curated)* *(held)*
-- **#7**: Repair impulse SQNR: FFT, FIR set B and chain set A miss the ratified 60 dB floor *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
-_None._
+- **#10**: Link the README to the canonical ratification policy *(hermit)*
 
 ## Epics
 
@@ -76,15 +76,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 1 |
+| Operator merge-risk holds | 0 |
 | Very important | 0 |
-| Important | 1 |
+| Important | 3 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 1 |
+| In Progress (`loom:building`) | 0 |
 | Held, no other bucket | 0 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 1 |
-| Curated | 3 |
-| Architect / Hermit proposals | 0 |
+| Approved PRs awaiting merge | 0 |
+| Curated | 1 |
+| Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
