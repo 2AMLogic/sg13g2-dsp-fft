@@ -2,15 +2,20 @@
 """Check the capabilities used by the SG13G2 runners."""
 
 import json
-import re
 import subprocess
 from pathlib import Path
 
 
 def check_klt():
     pin = json.loads(Path(__file__).with_name("toolchain.json").read_text())
-    help_text = subprocess.check_output(["klt", "--help"], text=True)
+    cmd = ["klt", "version", "--format", "json"]
     for command in pin["klt_required_commands"]:
-        if not re.search(rf"^    {re.escape(command)}\s", help_text, re.MULTILINE):
-            raise SystemExit(f"klt lacks {command}; install {pin['klt_install']}")
-    return pin["klt_last_verified_commit"]
+        cmd.extend(["--require", command])
+    expected = pin["klt_last_verified_commit"]
+    try:
+        version = json.loads(subprocess.check_output(cmd, text=True))
+    except (OSError, subprocess.CalledProcessError, ValueError) as error:
+        raise SystemExit(f"klt capability check failed; install {pin['klt_install']}") from error
+    if version["git_commit"] != expected or version["dirty"]:
+        raise SystemExit(f"wrong klt build; install {pin['klt_install']}")
+    return expected

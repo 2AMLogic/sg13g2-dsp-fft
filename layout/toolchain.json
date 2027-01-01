@@ -54,12 +54,14 @@
     "",
     "Issue #13, 2027-01-01: pin 0a912b9a for synthesis.preserve_state.",
     "The default mapper merged uninitialized register bits. Preserving",
-    "state after RTL elaboration allows a bijective transition proof."
+    "state after RTL elaboration allows a bijective transition proof.",
+    "Use the pin's klt version --require to check commands and commit."
   ],
   "klt_install": "git+https://github.com/2AMLogic/klayout-tools@0a912b9a152e0dcf5902f8574f8946d224d39102",
   "klt_required_commands": [
     "drc",
-    "synthesize"
+    "synthesize",
+    "version"
   ],
   "klt_last_verified_commit": "0a912b9a152e0dcf5902f8574f8946d224d39102",
   "klayout_package_min": "klayout>=0.30"
